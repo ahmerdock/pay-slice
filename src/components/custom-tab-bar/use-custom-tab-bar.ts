@@ -53,7 +53,7 @@ export default function useCustomTabBar(props: ICustomTabBarProps) {
 
   const gradientColors: [string, string] = [
     theme.colors.background,
-    theme.colors.primary,
+    theme.colors.primaryDeep,
   ];
 
   return {

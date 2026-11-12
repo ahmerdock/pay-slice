@@ -23,7 +23,8 @@ const gap = (v: number) => v * 8;
 
 const lightTheme = {
   colors: {
-    primary: "#b63331",
+    primary: "#047857",
+    primaryDeep: "#047857",
     background: "#FDFDFD",
     backgroundSecondary: "#F0F0F0",
     text: "#121212",
@@ -37,12 +38,13 @@ const lightTheme = {
 
 const darkTheme = {
   colors: {
-    primary: "#b63331",
+    primary: "#34D399",
+    primaryDeep: "#047857",
     background: "#0D0C0C",
     backgroundSecondary: "#1C1C1C",
     text: "#FDFDFD",
     textSecondary: "#FDFDFD80",
-    onPrimary: "#FDFDFD",
+    onPrimary: "#0D0C0C",
     warning: "#F5A524",
   },
   typography,

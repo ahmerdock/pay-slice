@@ -151,7 +151,7 @@ All are 1024×1024 PNGs. The master art is not kept in the repo, so to change th
 `theme/unistyles.ts` defines the light and dark themes, loads the saved theme from MMKV and registers them with Unistyles.
 
 - Fonts: `theme.typography.heading.regular` (Bebas Neue) for headings, `theme.typography.body.regular | medium | bold` (DM Sans) for everything else, and `theme.typography.mono.regular | medium` (DM Mono) for numbers and labels. Bebas Neue is all-caps, so never use it for text where upper and lower case must differ.
-- Theme colors beyond the basics: `onPrimary` (text and icons on the primary color) and `warning` (over-100% messages and the Delete button). Add new colors to both themes.
+- Theme colors beyond the basics: `onPrimary` (text and icons on the primary color), `primaryDeep` (the deeper emerald the tab bar pill fades into, so the white tab label stays readable on it even though the dark theme's `primary` is bright) and `warning` (over-100% messages and the Delete button). Add new colors to both themes.
 
 ## Help Me tips
 
