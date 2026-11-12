@@ -1,5 +1,11 @@
+import type { ThemeMode } from "@/theme/unistyles";
+
+export type HelpRowKey = "feedback" | "rate" | "share";
+
 export interface IUseSettingsReturn {
-  isDark: boolean;
-  toggleTheme: () => void;
+  themeMode: ThemeMode;
+  appVersion: string;
+  changeThemeMode: (mode: ThemeMode) => void;
   openLink: (url: string) => Promise<void>;
+  pressHelpRow: (key: HelpRowKey) => void;
 }

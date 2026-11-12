@@ -12,22 +12,25 @@ export const HELP_ME_PRODUCTS = [
   {
     id: HELP_ME_PRODUCT_IDS.COFFEE,
     label: "Buy me a coffee",
-    description: "A small thank you ☕",
+    description: "A small thank you",
     icon: Coffee,
+    highlighted: false,
     successMessage: "Thank you for the coffee! ☕",
   },
   {
     id: HELP_ME_PRODUCT_IDS.LUNCH,
     label: "Buy me lunch",
-    description: "A generous treat 🍔",
+    description: "A generous treat",
     icon: Hamburger,
+    highlighted: true,
     successMessage: "Thank you for lunch! 🍔",
   },
   {
     id: HELP_ME_PRODUCT_IDS.FEATURE,
     label: "Sponsor a feature",
-    description: "Help build the next big thing 🚀",
+    description: "Help build the next big thing",
     icon: Rocket,
+    highlighted: false,
     successMessage: "Thank you for sponsoring a feature! 🚀",
   },
 ] as const;

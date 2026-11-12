@@ -15,12 +15,13 @@ export default function ActionCard(props: IActionCardProps) {
     trailing,
     accessibilityRole = "button",
     checked,
+    highlighted,
   } = props;
 
   const { theme } = useUnistyles();
 
   const content = (
-    <Card>
+    <Card highlighted={highlighted}>
       <View style={actionCardStyles.iconWrap}>
         <AppIcon icon={icon} size={20} color={theme.colors.primary} />
       </View>

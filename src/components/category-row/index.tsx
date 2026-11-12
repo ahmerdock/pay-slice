@@ -4,10 +4,19 @@ import { ICategoryRowProps } from "./category-row.interface";
 import { categoryRowStyles } from "./category-row.styles";
 
 export default function CategoryRow(props: ICategoryRowProps) {
-  const { label, percentText, amountText, onPress, tone = "default" } = props;
+  const {
+    label,
+    percentText,
+    amountText,
+    onPress,
+    color,
+    tone = "default",
+  } = props;
 
   const content = (
     <Card>
+      {color ? <View style={categoryRowStyles.dot(color)} /> : null}
+
       <View style={categoryRowStyles.textWrap}>
         <Text style={categoryRowStyles.label(tone)}>{label}</Text>
         <Text style={categoryRowStyles.percent}>{percentText}</Text>

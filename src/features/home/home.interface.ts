@@ -2,6 +2,7 @@ export interface ICategory {
   id: string;
   label: string;
   percent: number;
+  colorIndex?: number;
 }
 
 export interface IBudget {

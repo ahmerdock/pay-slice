@@ -7,6 +7,8 @@ export { default as CategoryRow } from "./category-row";
 export { default as CategorySheet } from "./category-sheet";
 export { default as CustomSwitch } from "./custom-switch";
 export { default as CustomTabBar } from "./custom-tab-bar";
+export { default as EmptyState } from "./empty-state";
 export { default as ScreenTitle } from "./screen-title";
+export { default as SegmentedControl } from "./segmented-control";
 export { default as ShortHeading } from "./short-heading";
 export { default as TabItem } from "./tab-item";

@@ -15,6 +15,6 @@ export const tabItemStyles = StyleSheet.create((theme) => ({
   text: {
     fontSize: 14,
     fontFamily: theme.typography.body.medium,
-    color: theme.colors.text,
+    color: theme.colors.onPill,
   },
 }));

@@ -1,13 +1,46 @@
 import Globe from "lucide-react-native/icons/globe";
+import Mail from "lucide-react-native/icons/mail";
+import Share2 from "lucide-react-native/icons/share-2";
+import Star from "lucide-react-native/icons/star";
 import { GithubIcon, LinkedinIcon } from "@/assets/icon";
 
-export const CONTACT_LINKS = [
+export const THEME_OPTIONS = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+] as const;
+
+const APP_PACKAGE = "com.ahmerdock.payslice";
+export const FEEDBACK_EMAIL = "contact.ahmerdock@gmail.com";
+export const FEEDBACK_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSe0dMwJ-ffCD5dWVR_1Ewh2nbogp6yOiwrN1Fly2HBmrqgD_Q/viewform";
+export const PLAY_STORE_APP_URL = `market://details?id=${APP_PACKAGE}`;
+export const PLAY_STORE_WEB_URL = `https://play.google.com/store/apps/details?id=${APP_PACKAGE}`;
+export const SHARE_MESSAGE =
+  "I use Pay Slice to split my income into budget categories. It's free and simple:";
+
+export const HELP_ROWS = [
   {
-    label: "GitHub",
-    description: "@ahmerdock",
-    icon: GithubIcon,
-    url: "https://github.com/ahmerdock",
+    key: "feedback",
+    label: "Send feedback",
+    description: "Tell me what to improve",
+    icon: Mail,
   },
+  {
+    key: "rate",
+    label: "Rate Pay Slice",
+    description: "It takes about 10 seconds",
+    icon: Star,
+  },
+  {
+    key: "share",
+    label: "Share with a friend",
+    description: "Spread the word",
+    icon: Share2,
+  },
+] as const;
+
+export const ONLINE_LINKS = [
   {
     label: "LinkedIn",
     description: "Connect with me",
@@ -15,9 +48,15 @@ export const CONTACT_LINKS = [
     url: "https://linkedin.com/in/ahmerdock",
   },
   {
-    label: "Portfolio",
+    label: "Website",
     description: "ahmerdock.com",
     icon: Globe,
     url: "https://ahmerdock.com",
+  },
+  {
+    label: "GitHub",
+    description: "See how the app is built",
+    icon: GithubIcon,
+    url: "https://github.com/ahmerdock",
   },
 ] as const;
