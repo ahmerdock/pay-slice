@@ -16,12 +16,12 @@ export const categoryRowStyles = StyleSheet.create((theme) => ({
   percent: {
     marginTop: 2,
     fontSize: 14,
-    fontFamily: theme.typography.mono.regular,
+    fontFamily: theme.typography.body.regular,
     color: theme.colors.textSecondary,
   },
   amount: (isWarning: boolean) => ({
     fontSize: 16,
-    fontFamily: theme.typography.mono.medium,
+    fontFamily: theme.typography.body.medium,
     color: isWarning ? theme.colors.warning : theme.colors.text,
   }),
 }));

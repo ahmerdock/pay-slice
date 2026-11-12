@@ -5,17 +5,10 @@ export const mmkvStorage = createMMKV();
 export const THEME_STORAGE_KEY = "app_theme";
 
 const typography = {
-  heading: {
-    regular: "BebasNeue_400Regular",
-  },
   body: {
     regular: "DMSans_400Regular",
     medium: "DMSans_500Medium",
     bold: "DMSans_700Bold",
-  },
-  mono: {
-    regular: "DMMono_400Regular",
-    medium: "DMMono_500Medium",
   },
 };
 

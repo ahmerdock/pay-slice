@@ -17,7 +17,7 @@ export const categorySheetStyles = StyleSheet.create((theme) => ({
     paddingBottom: theme.gap(4),
   },
   title: {
-    fontFamily: theme.typography.heading.regular,
+    fontFamily: theme.typography.body.bold,
     fontSize: 24,
     color: theme.colors.text,
     marginBottom: theme.gap(2),
@@ -37,9 +37,6 @@ export const categorySheetStyles = StyleSheet.create((theme) => ({
     fontFamily: theme.typography.body.regular,
     color: theme.colors.text,
     marginBottom: theme.gap(2),
-  },
-  percentInput: {
-    fontFamily: theme.typography.mono.regular,
   },
   warning: {
     fontSize: 14,

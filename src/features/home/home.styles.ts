@@ -8,7 +8,7 @@ export const homeStyles = StyleSheet.create((theme) => ({
     paddingVertical: theme.gap(1.5),
     marginBottom: theme.gap(3),
     fontSize: 28,
-    fontFamily: theme.typography.mono.medium,
+    fontFamily: theme.typography.body.medium,
     color: theme.colors.text,
   },
   emptyText: {

@@ -12,7 +12,7 @@ Pay Slice is an Expo (SDK 57) React Native expense manager, built for Android fi
 | Styling and theming | `react-native-unistyles` (light and dark themes) |
 | Persisted data | `react-native-mmkv` (the chosen theme, and the Budget screen's income and categories) |
 | Icons | `lucide-react-native`, plus two local brand logos |
-| Fonts | Bebas Neue (headings), DM Sans (body), DM Mono (numbers and labels), via `@expo-google-fonts` |
+| Fonts | DM Sans (400, 500 and 700) for all text, via `@expo-google-fonts` |
 | In-app purchases | `expo-iap` (one-time tips on the Help Me tab) |
 | Toasts | `react-native-toast-message` |
 | Gestures | `react-native-gesture-handler` |
@@ -150,7 +150,7 @@ All are 1024×1024 PNGs. The master art is not kept in the repo, so to change th
 
 `theme/unistyles.ts` defines the light and dark themes, loads the saved theme from MMKV and registers them with Unistyles.
 
-- Fonts: `theme.typography.heading.regular` (Bebas Neue) for headings, `theme.typography.body.regular | medium | bold` (DM Sans) for everything else, and `theme.typography.mono.regular | medium` (DM Mono) for numbers and labels. Bebas Neue is all-caps, so never use it for text where upper and lower case must differ.
+- Fonts: one family, DM Sans, as `theme.typography.body.regular | medium | bold`. Use bold for titles and small section labels, medium for amounts and emphasis, regular for body text. DM Sans has proportional digits and no tabular-figure feature, so amounts do not line up digit for digit; if that is ever needed, Inter has `tnum`.
 - Theme colors beyond the basics: `onPrimary` (text and icons on the primary color), `primaryDeep` (the deeper emerald the tab bar pill fades into, so the white tab label stays readable on it even though the dark theme's `primary` is bright) and `warning` (over-100% messages and the Delete button). Add new colors to both themes.
 
 ## Help Me tips

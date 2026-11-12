@@ -8,7 +8,7 @@ export const screenTitleStyles = StyleSheet.create((theme) => ({
   },
   title: {
     fontSize: 34,
-    fontFamily: theme.typography.heading.regular,
+    fontFamily: theme.typography.body.bold,
     color: theme.colors.text,
   },
 }));

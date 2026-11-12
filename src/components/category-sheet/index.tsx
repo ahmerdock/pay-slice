@@ -75,10 +75,7 @@ export default function CategorySheet(props: ICategorySheetProps) {
             placeholderTextColor={theme.colors.textSecondary}
             keyboardType="decimal-pad"
             maxLength={6}
-            style={[
-              categorySheetStyles.input,
-              categorySheetStyles.percentInput,
-            ]}
+            style={categorySheetStyles.input}
           />
 
           {warning ? (
