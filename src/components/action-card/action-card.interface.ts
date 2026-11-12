@@ -10,4 +10,5 @@ export interface IActionCardProps {
   accessibilityRole?: "button" | "link" | "switch";
   checked?: boolean;
   trailing?: ReactNode;
+  highlighted?: boolean;
 }

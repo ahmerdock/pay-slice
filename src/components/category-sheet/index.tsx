@@ -47,8 +47,10 @@ export default function CategorySheet(props: ICategorySheetProps) {
         />
 
         <View style={categorySheetStyles.sheet}>
+          <View style={categorySheetStyles.handle} />
+
           <Text accessibilityRole="header" style={categorySheetStyles.title}>
-            {isEdit ? "EDIT CATEGORY" : "NEW CATEGORY"}
+            {isEdit ? "Edit category" : "New category"}
           </Text>
 
           <Text style={categorySheetStyles.fieldLabel}>Label</Text>

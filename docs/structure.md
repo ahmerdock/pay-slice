@@ -16,7 +16,9 @@ Pay Slice is an Expo (SDK 57) React Native expense manager, built for Android fi
 | In-app purchases | `expo-iap` (one-time tips on the Help Me tab) |
 | Toasts | `react-native-toast-message` |
 | Gestures | `react-native-gesture-handler` |
-| Animation | `react-native-reanimated` |
+| Animation | `react-native-reanimated` (tab pill, switch, category row layout transitions) |
+| Clipboard | `expo-clipboard` (copies the feedback email when no mail app exists) |
+| Haptics | `expo-haptics` through `utils/haptics.ts` (Android uses `performAndroidHapticsAsync`, so `VIBRATE` stays blocked) |
 | Tests | Jest with the `jest-expo` preset |
 
 Native modules (MMKV, Unistyles, `expo-iap`) mean the app needs a development build. It does not run in Expo Go: `npx expo run:android`.
@@ -52,7 +54,7 @@ src/
 ├── components/     Reusable UI components, plus a barrel (index.ts)
 ├── assets/icon/    Our own SVG icon components (GitHub, LinkedIn)
 ├── constants/      Route names, page titles, layout numbers and the tab bar style (`getTabBarStyle`)
-├── utils/          Small pure helpers (number formatting and input cleaning)
+├── utils/          Small shared helpers (number formatting and input cleaning, haptics, toasts)
 └── theme/          Unistyles setup: themes, fonts, saved-theme loading
 ```
 
@@ -85,8 +87,8 @@ A feature folder holds everything for one screen:
 
 Create only the files a feature needs. Examples:
 - `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves to MMKV inside its handlers, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
-- `settings/`: `index.tsx`, `use-settings.ts` (theme toggle and saving), `settings.interface.ts`, `settings.data.ts` (contact links), `settings.styles.ts`.
-- `help-me/`: `index.tsx`, `use-help-me.ts` (store connection, purchases and the success and error toasts), `help-me.data.ts` (tip tiers), `help-me.interface.ts`, `help-me.utils.ts` (product-ID and purchase-error helpers, plus the `showError`, `showPending` and `showSuccess` toasts, with `help-me.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
+- `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
+- `help-me/`: `index.tsx`, `use-help-me.ts` (store connection, purchases and the success and error toasts), `help-me.data.ts` (tip tiers), `help-me.interface.ts`, `help-me.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `help-me.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
 
 ### `components/` (reusable UI)
 
@@ -104,7 +106,7 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 - `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.utils.ts` (the tab list: icon and label per route).
 - `tab-item/`: a single tab, with its own hook for the label animation (`MAX_LABEL_WIDTH` is in `tab-item.data.ts`).
 - `app-icon/`: renders any Lucide-style icon at a given size, color and stroke width. It owns `IBrandIconProps` and `IAppIcon` in `app-icon.interface.ts`, and the default stroke width is in `app-icon.data.ts`.
-- `action-card/`, `card/`, `screen-title/`, `short-heading/`: small building blocks.
+- `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Help Me tier).
 - `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing; `use-category-sheet.ts` holds its form state, the over-100% warning and the ref that moves focus from the label field to the percentage field.
 - Components never import from `features/`.
 
@@ -123,8 +125,10 @@ Lucide 1.x no longer includes brand logos, so `github.tsx` and `linkedin.tsx` ar
 
 ### `utils/`
 
-Small pure helpers with no framework code, shared by features and components.
+Small helpers shared by features and components. The number helpers are pure; `haptics.ts` and `toast.ts` wrap a device or UI call.
 
+- `haptics.ts`: `tapHaptic`, `successHaptic`, `warningHaptic`; errors are swallowed.
+- `toast.ts`: `showError`, `showSuccess`, `showInfo`. Each shows a toast and also announces it to screen readers, so any new message should go through it rather than calling `Toast.show` directly.
 - `format.ts`: `formatAmount` (thousands separators, up to 2 decimals, no currency symbol) and `formatPercent`.
 - `number-input.ts`: `sanitizeDecimalInput`, which cleans a typed number (digits and one decimal point, a comma counts as the point, at most 2 decimals), and `parsePositiveNumber`, which returns the number or 0 for empty, invalid or non-positive text.
 
@@ -151,7 +155,8 @@ All are 1024×1024 PNGs. The master art is not kept in the repo, so to change th
 `theme/unistyles.ts` defines the light and dark themes, loads the saved theme from MMKV and registers them with Unistyles.
 
 - Fonts: one family, DM Sans, as `theme.typography.body.regular | medium | bold`. Use bold for titles and small section labels, medium for amounts and emphasis, regular for body text. DM Sans has proportional digits and no tabular-figure feature, so amounts do not line up digit for digit; if that is ever needed, Inter has `tnum`.
-- Theme colors beyond the basics: `onPrimary` (text and icons on the primary color), `primaryDeep` (the deeper emerald the tab bar pill fades into, so the white tab label stays readable on it even though the dark theme's `primary` is bright) and `warning` (over-100% messages and the Delete button). Add new colors to both themes.
+- Theme colors beyond the basics: `onPrimary` (text and icons on the primary color), `pill`, `pillEnd` and `onPill` (the tab bar pill gradient and the near-white text, icons and switch thumb on it, identical in both themes so the label stays at 5.4:1 or better), `border` (the 1px hairline on cards, inputs and the tab bar), `track` (muted switch track and sheet handle), `warning` (over-100% messages), `danger` (the Delete button) and `categoryPalette` (six colours; each category stores a `colorIndex` chosen when it is created, the lowest one not in use, and wraps past six. Older saves without one fall back to their list position). Add new colors to both themes.
+- Theme mode is System, Light or Dark (`ThemeMode`), stored under `THEME_STORAGE_KEY`. System uses Unistyles adaptive themes; a legacy stored `light` or `dark` stays valid. The Settings tab sets it with `SegmentedControl`.
 
 ## Help Me tips
 

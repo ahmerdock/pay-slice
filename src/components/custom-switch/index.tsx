@@ -13,12 +13,12 @@ export default function CustomSwitch(props: ICustomSwitchProps) {
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
-      hitSlop={{ top: 10, bottom: 10 }}
+      hitSlop={10}
       accessibilityState={{ checked: value }}
       onPress={toggleSwitch}
       style={customSwitchStyles.track(value)}
     >
-      <Animated.View style={[customSwitchStyles.thumb(value), thumbStyle]} />
+      <Animated.View style={[customSwitchStyles.thumb, thumbStyle]} />
     </Pressable>
   );
 }

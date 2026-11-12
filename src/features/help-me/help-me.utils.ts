@@ -1,6 +1,5 @@
 import { ErrorCode } from "expo-iap";
-import { AccessibilityInfo } from "react-native";
-import Toast from "react-native-toast-message";
+import { showInfo, showSuccess } from "@/utils/toast";
 import { HELP_ME_PRODUCT_IDS, HELP_ME_PRODUCTS } from "./help-me.data";
 
 export const HELP_ME_SKUS = Object.values(HELP_ME_PRODUCT_IDS);
@@ -40,20 +39,11 @@ export const getErrorMessage = (error: unknown): string => {
   return UNKNOWN_ERROR_MESSAGE;
 };
 
-export const showError = (message: string) => {
-  Toast.show({ type: "error", text1: message });
-  AccessibilityInfo.announceForAccessibility(message);
-};
-
-export const showSuccess = (productId: string) => {
+export const showThanks = (productId: string) => {
   const tier = HELP_ME_PRODUCTS.find((product) => product.id === productId);
-  const message = tier?.successMessage ?? "Thank you for your support!";
-  Toast.show({ type: "success", text1: message });
-  AccessibilityInfo.announceForAccessibility(message);
+
+  showSuccess(tier?.successMessage ?? "Thank you for your support!");
 };
 
-export const showPending = () => {
-  const message = "Your payment is pending. It will complete once approved.";
-  Toast.show({ type: "info", text1: message });
-  AccessibilityInfo.announceForAccessibility(message);
-};
+export const showPending = () =>
+  showInfo("Your payment is pending. It will complete once approved.");

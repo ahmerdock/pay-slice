@@ -37,7 +37,7 @@ const isCategory = (value: unknown): value is ICategory => {
     return false;
   }
 
-  const { id, label, percent } = value as Record<string, unknown>;
+  const { id, label, percent, colorIndex } = value as Record<string, unknown>;
 
   return (
     typeof id === "string" &&
@@ -46,7 +46,9 @@ const isCategory = (value: unknown): value is ICategory => {
     typeof percent === "number" &&
     Number.isFinite(percent) &&
     percent > 0 &&
-    percent <= 100
+    percent <= 100 &&
+    (colorIndex === undefined ||
+      (Number.isInteger(colorIndex) && (colorIndex as number) >= 0))
   );
 };
 
@@ -87,4 +89,29 @@ export const getInitialPercent = (
   }
 
   return remainingPercent > 0 ? String(remainingPercent) : "";
+};
+
+export const getCategoryColor = (index: number, palette: readonly string[]) =>
+  palette[index % palette.length];
+
+// A category keeps the colour it was given, so deleting another category never
+// recolours it. Older saves without a colour fall back to their list position.
+export const getCategoryColorIndex = (category: ICategory, position: number) =>
+  category.colorIndex ?? position;
+
+// The lowest colour number no existing category uses, so a freed colour is
+// handed out again before any colour repeats.
+export const getNextColorIndex = (categories: ICategory[]) => {
+  const used = new Set(
+    categories.map((category, position) =>
+      getCategoryColorIndex(category, position),
+    ),
+  );
+  let next = 0;
+
+  while (used.has(next)) {
+    next += 1;
+  }
+
+  return next;
 };

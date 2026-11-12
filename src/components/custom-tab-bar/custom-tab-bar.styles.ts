@@ -9,7 +9,7 @@ export const customTabBarStyles = StyleSheet.create((theme) => ({
     borderRadius: 50,
     backgroundColor: theme.colors.backgroundSecondary,
     borderWidth: 1,
-    borderColor: theme.colors.background,
+    borderColor: theme.colors.border,
     overflow: "hidden",
     flexDirection: "row",
   },

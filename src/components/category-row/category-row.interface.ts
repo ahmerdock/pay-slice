@@ -3,5 +3,6 @@ export interface ICategoryRowProps {
   percentText: string;
   amountText: string;
   onPress?: () => void;
+  color?: string;
   tone?: "default" | "muted" | "warning";
 }

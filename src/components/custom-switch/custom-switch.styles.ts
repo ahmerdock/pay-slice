@@ -7,12 +7,12 @@ export const customSwitchStyles = StyleSheet.create((theme) => ({
     borderRadius: 13,
     padding: 3,
     justifyContent: "center",
-    backgroundColor: value ? theme.colors.primary : theme.colors.text,
+    backgroundColor: value ? theme.colors.primary : theme.colors.track,
   }),
-  thumb: (value: boolean) => ({
+  thumb: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: value ? theme.colors.onPrimary : theme.colors.background,
-  }),
+    backgroundColor: theme.colors.onPill,
+  },
 }));

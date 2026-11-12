@@ -8,10 +8,10 @@ import {
   isHelpMeProductId,
   isPendingError,
   isUserCancelledError,
-  showError,
   showPending,
-  showSuccess,
+  showThanks,
 } from "./help-me.utils";
+import { showError } from "@/utils/toast";
 import type {
   IHelpMeProductDetails,
   IUseHelpMeReturn,
@@ -116,7 +116,7 @@ export default function useHelpMe(): IUseHelpMeReturn {
         );
 
         if (shouldThank) {
-          showSuccess(purchase.productId);
+          showThanks(purchase.productId);
         }
       } catch (finishError) {
         showError(getErrorMessage(finishError));

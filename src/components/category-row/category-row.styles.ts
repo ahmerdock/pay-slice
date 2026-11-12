@@ -1,6 +1,12 @@
 import { StyleSheet } from "react-native-unistyles";
 
 export const categoryRowStyles = StyleSheet.create((theme) => ({
+  dot: (color: string) => ({
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: color,
+  }),
   textWrap: {
     flex: 1,
   },
@@ -22,6 +28,7 @@ export const categoryRowStyles = StyleSheet.create((theme) => ({
   amount: (isWarning: boolean) => ({
     fontSize: 16,
     fontFamily: theme.typography.body.medium,
+    fontVariant: ["tabular-nums"],
     color: isWarning ? theme.colors.warning : theme.colors.text,
   }),
 }));

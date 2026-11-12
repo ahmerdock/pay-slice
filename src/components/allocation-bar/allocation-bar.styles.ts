@@ -5,16 +5,21 @@ export const allocationBarStyles = StyleSheet.create((theme) => ({
     marginBottom: theme.gap(3),
   },
   track: {
-    height: 10,
-    borderRadius: 5,
+    flexDirection: "row",
+    height: 14,
+    borderRadius: 7,
     overflow: "hidden",
     backgroundColor: theme.colors.backgroundSecondary,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
   },
-  fill: (percent: number, isOver: boolean) => ({
-    width: `${Math.min(Math.max(percent, 0), 100)}%`,
+  segment: (widthPercent: number, color: string) => ({
+    width: `${widthPercent}%`,
+    minWidth: 4,
     height: "100%",
-    borderRadius: 5,
-    backgroundColor: isOver ? theme.colors.warning : theme.colors.primary,
+    borderRightWidth: 2,
+    borderRightColor: theme.colors.background,
+    backgroundColor: color,
   }),
   caption: (isOver: boolean) => ({
     marginTop: theme.gap(1),

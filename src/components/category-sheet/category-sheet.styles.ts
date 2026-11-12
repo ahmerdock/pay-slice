@@ -16,6 +16,14 @@ export const categorySheetStyles = StyleSheet.create((theme) => ({
     padding: theme.gap(3),
     paddingBottom: theme.gap(4),
   },
+  handle: {
+    alignSelf: "center",
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: theme.colors.track,
+    marginBottom: theme.gap(2),
+  },
   title: {
     fontFamily: theme.typography.body.bold,
     fontSize: 24,
@@ -33,6 +41,8 @@ export const categorySheetStyles = StyleSheet.create((theme) => ({
     borderRadius: 12,
     paddingHorizontal: theme.gap(2),
     paddingVertical: theme.gap(1.5),
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
     fontSize: 16,
     fontFamily: theme.typography.body.regular,
     color: theme.colors.text,
@@ -68,7 +78,7 @@ export const categorySheetStyles = StyleSheet.create((theme) => ({
   deleteText: {
     fontSize: 16,
     fontFamily: theme.typography.body.bold,
-    color: theme.colors.warning,
+    color: theme.colors.danger,
   },
   deleteButton: {
     alignItems: "center",

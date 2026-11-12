@@ -1,5 +1,8 @@
 import {
   computeBreakdown,
+  getCategoryColor,
+  getCategoryColorIndex,
+  getNextColorIndex,
   getInitialPercent,
   parseStoredBudget,
 } from "./home.utils";
@@ -119,5 +122,51 @@ describe("getInitialPercent", () => {
   it("suggests nothing when nothing is left or the budget is over", () => {
     expect(getInitialPercent(undefined, 0)).toBe("");
     expect(getInitialPercent(undefined, -10)).toBe("");
+  });
+});
+
+describe("getCategoryColor", () => {
+  const palette = ["a", "b", "c"];
+
+  it("picks by index and wraps around", () => {
+    expect(getCategoryColor(0, palette)).toBe("a");
+    expect(getCategoryColor(2, palette)).toBe("c");
+    expect(getCategoryColor(3, palette)).toBe("a");
+    expect(getCategoryColor(7, palette)).toBe("b");
+  });
+});
+
+describe("category colour index", () => {
+  it("keeps a stored colour and falls back to the position", () => {
+    expect(
+      getCategoryColorIndex({ ...category("a", 10), colorIndex: 4 }, 0),
+    ).toBe(4);
+    expect(getCategoryColorIndex(category("a", 10), 2)).toBe(2);
+  });
+
+  it("hands out the lowest unused colour", () => {
+    expect(getNextColorIndex([])).toBe(0);
+    expect(
+      getNextColorIndex([
+        { ...category("a", 10), colorIndex: 0 },
+        { ...category("c", 10), colorIndex: 2 },
+      ]),
+    ).toBe(1);
+  });
+
+  it("accepts saved categories with or without a colour", () => {
+    const raw = JSON.stringify({
+      income: "100",
+      categories: [
+        { id: "a", label: "A", percent: 10, colorIndex: 3 },
+        { id: "b", label: "B", percent: 10 },
+        { id: "c", label: "C", percent: 10, colorIndex: -1 },
+      ],
+    });
+
+    expect(parseStoredBudget(raw).categories.map((c) => c.id)).toEqual([
+      "a",
+      "b",
+    ]);
   });
 });

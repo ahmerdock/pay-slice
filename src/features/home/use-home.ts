@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { mmkvStorage } from "@/theme/unistyles";
 import { formatAmount } from "@/utils/format";
+import { successHaptic, warningHaptic } from "@/utils/haptics";
 import {
   parsePositiveNumber,
   sanitizeDecimalInput,
@@ -11,6 +12,7 @@ import { IBudget } from "./home.interface";
 import {
   computeBreakdown,
   createCategoryId,
+  getNextColorIndex,
   getInitialPercent,
   parseStoredBudget,
 } from "./home.utils";
@@ -36,9 +38,24 @@ export default function useHome() {
   );
   const otherPercent = breakdown.totalPercent - (editingCategory?.percent ?? 0);
 
-  const update = (next: IBudget) => {
+  // Returns true when this change pushed the total from within 100% to over it.
+  const update = (next: IBudget): boolean => {
+    const wasOver = breakdown.isOver;
+    const isNowOver = computeBreakdown(
+      parsePositiveNumber(next.income),
+      next.categories,
+    ).isOver;
+
+    const crossedOver = isNowOver && !wasOver;
+
+    if (crossedOver) {
+      warningHaptic();
+    }
+
     setBudget(next);
     saveBudget(next);
+
+    return crossedOver;
   };
 
   const changeIncome = (text: string) => {
@@ -73,9 +90,21 @@ export default function useHome() {
             ? { ...category, label, percent }
             : category,
         )
-      : [...budget.categories, { id: createCategoryId(), label, percent }];
+      : [
+          ...budget.categories,
+          {
+            id: createCategoryId(),
+            label,
+            percent,
+            colorIndex: getNextColorIndex(budget.categories),
+          },
+        ];
 
-    update({ ...budget, categories });
+    // The over-100% warning already buzzed, so a success buzz would contradict it.
+    const crossedOver = update({ ...budget, categories });
+    if (!crossedOver) {
+      successHaptic();
+    }
     closeSheet();
   };
 
@@ -96,6 +125,7 @@ export default function useHome() {
               (category) => category.id !== editingCategory.id,
             ),
           });
+          successHaptic();
           closeSheet();
         },
       },

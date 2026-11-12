@@ -24,11 +24,15 @@ export default function TabItem(props: ITabItemProps) {
       <AppIcon
         icon={icon}
         size={20}
-        color={isFocused ? theme.colors.text : theme.colors.textSecondary}
+        color={isFocused ? theme.colors.onPill : theme.colors.textSecondary}
       />
       {/* Animated wrapper collapses width to 0 so icon stays centered when inactive */}
       <Animated.View style={[tabItemStyles.labelWrapper, labelWrapperStyle]}>
-        <Animated.Text numberOfLines={1} style={tabItemStyles.text}>
+        <Animated.Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          style={tabItemStyles.text}
+        >
           {label}
         </Animated.Text>
       </Animated.View>

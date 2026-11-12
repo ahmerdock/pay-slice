@@ -32,6 +32,7 @@ export const actionCardStyles = StyleSheet.create((theme) => ({
     opacity: 0.5,
   },
   trailingText: {
+    fontVariant: ["tabular-nums"],
     fontSize: 14,
     fontFamily: theme.typography.body.medium,
     color: theme.colors.text,
