@@ -138,13 +138,13 @@ Theme colours come from the theme everywhere except two places: the dimmed backd
 
 ## App icon and splash
 
-The icon is a wallet with a pie chart. The files are in `assets/`, and `app.json` points at them:
-- `images/icon.png`: the main icon (wallet on a full-bleed `#0D0C0C` square).
-- `images/android-icon-foreground.png`, `android-icon-background.png` (solid `#0D0C0C`) and `android-icon-monochrome.png`: the Android adaptive icon. The wallet sits inside Android's safe zone. Launchers keep only the monochrome layer's transparency and tint it one colour, so its wallet and clasp are opaque and the cards and pie slices are see-through tones.
-- `images/splash-icon.png`: the splash image, shown on `#0D0C0C`.
-- `expo.icon/`: the iOS icon (`Assets/wallet.png` is its layer).
+The icon is an emerald coin cut into pie slices, with one amber slice pulled out. The files are in `assets/`, and `app.json` points at them:
+- `images/icon.png`: the main icon (the coin, about 60% of the width, on a full-bleed `#0D0C0C` square).
+- `images/android-icon-foreground.png`, `android-icon-background.png` (solid `#0D0C0C`) and `android-icon-monochrome.png`: the Android adaptive icon. The coin, including the pulled-out slice, sits inside Android's 66dp safe circle (within 0.29 of the canvas width from the centre). Launchers keep only the monochrome layer's transparency and tint it one colour, so its rim and amber slice are opaque and the three green slices are see-through tones.
+- `images/splash-icon.png`: the splash image (the coin, about 78% of the width, on a transparent background), shown on `#0D0C0C`.
+- `expo.icon/`: the iOS icon (`Assets/coin.png` is its layer, named in `icon.json`).
 
-All are 1024×1024 PNGs. The master art is not kept in the repo, so to change the icon, replace these files directly.
+All are 1024×1024 PNGs. The master art is not kept in the repo, so to change the icon, replace these files directly. The foreground, splash and iOS layer need a transparent background, and the generated `android/` and `ios/` folders keep their own copies of the icons, so run `npx expo prebuild` for the platform after changing them.
 
 ## Theme
 

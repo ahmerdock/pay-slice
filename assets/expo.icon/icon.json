@@ -6,8 +6,8 @@
     {
       "layers": [
         {
-          "image-name": "wallet.png",
-          "name": "wallet"
+          "image-name": "coin.png",
+          "name": "coin"
         }
       ],
       "shadow": {
@@ -21,9 +21,7 @@
     }
   ],
   "supported-platforms": {
-    "circles": [
-      "watchOS"
-    ],
+    "circles": ["watchOS"],
     "squares": "shared"
   }
 }
