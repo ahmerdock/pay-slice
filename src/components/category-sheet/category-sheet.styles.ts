@@ -48,6 +48,33 @@ export const categorySheetStyles = StyleSheet.create((theme) => ({
     color: theme.colors.text,
     marginBottom: theme.gap(2),
   },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.gap(2),
+    backgroundColor: theme.colors.backgroundSecondary,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
+    paddingHorizontal: theme.gap(2),
+    paddingVertical: theme.gap(1.5),
+    marginBottom: theme.gap(2),
+  },
+  switchText: {
+    flex: 1,
+  },
+  switchLabel: {
+    fontSize: 16,
+    fontFamily: theme.typography.body.medium,
+    color: theme.colors.text,
+  },
+  switchHint: {
+    marginTop: 2,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: theme.typography.body.regular,
+    color: theme.colors.textSecondary,
+  },
   warning: {
     fontSize: 14,
     fontFamily: theme.typography.body.medium,

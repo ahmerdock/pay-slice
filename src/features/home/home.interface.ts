@@ -3,6 +3,7 @@ export interface ICategory {
   label: string;
   percent: number;
   colorIndex?: number;
+  isSavings?: boolean;
 }
 
 export interface IBudget {

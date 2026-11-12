@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Keyboard } from "react-native";
 import { mmkvStorage } from "@/theme/unistyles";
 import { formatAmount } from "@/utils/format";
 import { successHaptic, warningHaptic } from "@/utils/haptics";
@@ -72,6 +72,9 @@ export default function useHome() {
       : formatAmount(income);
 
   const openSheet = (id: string | null) => {
+    // Otherwise the income field takes focus back, and its keyboard with it,
+    // when the sheet closes.
+    Keyboard.dismiss();
     setEditingId(id);
     setSheetKey((key) => key + 1);
     setIsSheetVisible(true);
@@ -79,23 +82,32 @@ export default function useHome() {
 
   const closeSheet = () => setIsSheetVisible(false);
 
-  const saveCategory = (label: string, percent: number) => {
+  const saveCategory = (label: string, percent: number, isSavings: boolean) => {
     if (!isSheetVisible) {
       return;
     }
 
+    // Only one category counts as savings, so turning it on here turns it off
+    // everywhere else.
+    const others = budget.categories.map((category) =>
+      isSavings && category.id !== editingCategory?.id
+        ? { ...category, isSavings: false }
+        : category,
+    );
+
     const categories = editingCategory
-      ? budget.categories.map((category) =>
+      ? others.map((category) =>
           category.id === editingCategory.id
-            ? { ...category, label, percent }
+            ? { ...category, label, percent, isSavings }
             : category,
         )
       : [
-          ...budget.categories,
+          ...others,
           {
             id: createCategoryId(),
             label,
             percent,
+            isSavings,
             colorIndex: getNextColorIndex(budget.categories),
           },
         ];
@@ -140,6 +152,11 @@ export default function useHome() {
     sheetKey,
     isEditing: !!editingCategory,
     sheetInitialLabel: editingCategory?.label ?? "",
+    sheetInitialIsSavings: editingCategory?.isSavings === true,
+    savingsElsewhere:
+      budget.categories.find(
+        (category) => category.isSavings && category.id !== editingId,
+      )?.label ?? null,
     sheetInitialPercent: getInitialPercent(
       editingCategory?.percent,
       breakdown.remainingPercent,

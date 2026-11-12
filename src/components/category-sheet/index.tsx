@@ -8,12 +8,13 @@ import {
   View,
 } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
+import CustomSwitch from "../custom-switch";
 import { ICategorySheetProps } from "./category-sheet.interface";
 import { categorySheetStyles } from "./category-sheet.styles";
 import useCategorySheet from "./use-category-sheet";
 
 export default function CategorySheet(props: ICategorySheetProps) {
-  const { visible, isEdit, onDelete, onClose } = props;
+  const { visible, isEdit, savingsElsewhere, onDelete, onClose } = props;
 
   const { theme } = useUnistyles();
   const {
@@ -23,6 +24,8 @@ export default function CategorySheet(props: ICategorySheetProps) {
     percentText,
     canSave,
     warning,
+    isSavings,
+    setIsSavings,
     setLabel,
     setPercentText,
     save,
@@ -79,6 +82,24 @@ export default function CategorySheet(props: ICategorySheetProps) {
             maxLength={6}
             style={categorySheetStyles.input}
           />
+
+          <View style={categorySheetStyles.switchRow}>
+            <View style={categorySheetStyles.switchText}>
+              <Text style={categorySheetStyles.switchLabel}>
+                Counts as savings
+              </Text>
+              <Text style={categorySheetStyles.switchHint}>
+                {isSavings && savingsElsewhere
+                  ? `Moves the savings tag from "${savingsElsewhere}"`
+                  : "Shown as saved in your past months"}
+              </Text>
+            </View>
+            <CustomSwitch
+              value={isSavings}
+              onValueChange={setIsSavings}
+              accessibilityLabel="Counts as savings"
+            />
+          </View>
 
           {warning ? (
             <Text

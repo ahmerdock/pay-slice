@@ -1,10 +1,12 @@
 import { useEffect } from "react";
+import { AppState } from "react-native";
 import { useFonts } from "expo-font";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
 import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import * as SplashScreen from "expo-splash-screen";
 import { useUnistyles } from "react-native-unistyles";
+import { runMonthRollover } from "@/features/history/history.storage";
 
 // A failed splash call must not become an unhandled rejection; the app still runs.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -17,6 +19,20 @@ export default function useRootLayout() {
     DMSans_500Medium,
     DMSans_700Bold,
   });
+
+  // Saves last month to history when the app opens in a new month, including
+  // when it was left running in the background across midnight.
+  useEffect(() => {
+    runMonthRollover();
+
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        runMonthRollover();
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     if (loaded || error) {

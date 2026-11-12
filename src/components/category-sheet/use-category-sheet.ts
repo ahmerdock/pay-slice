@@ -8,12 +8,19 @@ import {
 import { IUseCategorySheetProps } from "./category-sheet.interface";
 
 export default function useCategorySheet(props: IUseCategorySheetProps) {
-  const { initialLabel, initialPercent, otherPercent, onSave } = props;
+  const {
+    initialLabel,
+    initialPercent,
+    initialIsSavings,
+    otherPercent,
+    onSave,
+  } = props;
 
   const percentInputRef = useRef<TextInput>(null);
 
   const [label, setLabel] = useState(initialLabel);
   const [percentText, setPercentText] = useState(initialPercent);
+  const [isSavings, setIsSavings] = useState(initialIsSavings);
 
   const percent = parsePositiveNumber(percentText);
   const trimmedLabel = label.trim();
@@ -28,7 +35,7 @@ export default function useCategorySheet(props: IUseCategorySheetProps) {
 
   const save = () => {
     if (canSave) {
-      onSave(trimmedLabel, percent);
+      onSave(trimmedLabel, percent, isSavings);
     }
   };
 
@@ -41,6 +48,8 @@ export default function useCategorySheet(props: IUseCategorySheetProps) {
     percentText,
     canSave,
     warning,
+    isSavings,
+    setIsSavings,
     setLabel,
     setPercentText: (text: string) =>
       setPercentText(sanitizeDecimalInput(text)),

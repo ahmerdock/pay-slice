@@ -10,6 +10,22 @@ export const categoryRowStyles = StyleSheet.create((theme) => ({
   textWrap: {
     flex: 1,
   },
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  badge: {
+    overflow: "hidden",
+    borderRadius: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.primary,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    fontSize: 11,
+    fontFamily: theme.typography.body.bold,
+    color: theme.colors.primary,
+  },
   label: (tone: "default" | "muted" | "warning") => ({
     fontSize: 16,
     fontFamily: theme.typography.body.bold,

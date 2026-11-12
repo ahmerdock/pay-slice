@@ -1,23 +1,23 @@
 import { StyleSheet } from "react-native-unistyles";
 
 export const allocationBarStyles = StyleSheet.create((theme) => ({
-  container: {
-    marginBottom: theme.gap(3),
-  },
-  track: {
+  container: (compact: boolean) => ({
+    marginBottom: compact ? 0 : theme.gap(3),
+  }),
+  track: (compact: boolean) => ({
     flexDirection: "row",
-    height: 14,
-    borderRadius: 7,
+    height: compact ? 8 : 14,
+    borderRadius: compact ? 4 : 7,
     overflow: "hidden",
     backgroundColor: theme.colors.backgroundSecondary,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
-  },
-  segment: (widthPercent: number, color: string) => ({
+  }),
+  segment: (widthPercent: number, color: string, isLast: boolean) => ({
     width: `${widthPercent}%`,
     minWidth: 4,
     height: "100%",
-    borderRightWidth: 2,
+    borderRightWidth: isLast ? 0 : 2,
     borderRightColor: theme.colors.background,
     backgroundColor: color,
   }),

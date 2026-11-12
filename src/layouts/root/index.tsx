@@ -18,11 +18,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={rootStyles.container}>
       <SafeAreaProvider>
         <StatusBar style={statusBarStyle} />
-        <Stack>
-          <Stack.Screen
-            name={ROUTE_NAMES.TABS}
-            options={{ headerShown: false }}
-          />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name={ROUTE_NAMES.TABS} />
+          <Stack.Screen name={ROUTE_NAMES.HISTORY} />
         </Stack>
         <Toast position="bottom" />
       </SafeAreaProvider>

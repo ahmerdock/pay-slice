@@ -10,6 +10,7 @@ export default function CategoryRow(props: ICategoryRowProps) {
     amountText,
     onPress,
     color,
+    badge,
     tone = "default",
   } = props;
 
@@ -18,7 +19,10 @@ export default function CategoryRow(props: ICategoryRowProps) {
       {color ? <View style={categoryRowStyles.dot(color)} /> : null}
 
       <View style={categoryRowStyles.textWrap}>
-        <Text style={categoryRowStyles.label(tone)}>{label}</Text>
+        <View style={categoryRowStyles.labelRow}>
+          <Text style={categoryRowStyles.label(tone)}>{label}</Text>
+          {badge ? <Text style={categoryRowStyles.badge}>{badge}</Text> : null}
+        </View>
         <Text style={categoryRowStyles.percent}>{percentText}</Text>
       </View>
 
@@ -35,7 +39,7 @@ export default function CategoryRow(props: ICategoryRowProps) {
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={`Edit ${label}, ${percentText}`}
+      accessibilityLabel={`Edit ${label}, ${percentText}${badge ? `, ${badge}` : ""}`}
       activeOpacity={0.7}
       onPress={onPress}
     >

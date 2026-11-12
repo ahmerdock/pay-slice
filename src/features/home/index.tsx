@@ -4,18 +4,22 @@ import Animated, {
   FadeOut,
   LinearTransition,
 } from "react-native-reanimated";
+import { router } from "expo-router";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import Plus from "lucide-react-native/icons/plus";
 import PieChart from "lucide-react-native/icons/chart-pie";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useUnistyles } from "react-native-unistyles";
 import {
   ActionCard,
   AllocationBar,
+  AppIcon,
   CategoryRow,
   CategorySheet,
   EmptyState,
   ShortHeading,
 } from "@/components";
-import { PAGE_TITLES } from "@/constants/routes";
+import { PAGE_TITLES, ROUTE_PATHS } from "@/constants/routes";
 import { TabsLayout } from "@/layouts";
 import { formatAmount, formatPercent } from "@/utils/format";
 import { homeStyles } from "./home.styles";
@@ -33,6 +37,8 @@ export default function Home() {
     isEditing,
     sheetInitialLabel,
     sheetInitialPercent,
+    sheetInitialIsSavings,
+    savingsElsewhere,
     otherPercent,
     changeIncome,
     focusIncome,
@@ -45,6 +51,10 @@ export default function Home() {
 
   const { rows, totalPercent, remainingPercent, remainingAmount, isOver } =
     breakdown;
+
+  const chevron = (
+    <AppIcon icon={ChevronRight} size={20} color={theme.colors.textSecondary} />
+  );
 
   const rowColors = rows.map((row, index) =>
     getCategoryColor(
@@ -115,6 +125,7 @@ export default function Home() {
             percentText={formatPercent(row.percent)}
             amountText={formatAmount(row.amount)}
             color={rowColors[index]}
+            badge={row.isSavings ? "Savings" : undefined}
             onPress={() => openSheet(row.id)}
           />
         </Animated.View>
@@ -141,12 +152,24 @@ export default function Home() {
         />
       </Animated.View>
 
+      <Animated.View layout={LinearTransition}>
+        <ActionCard
+          label="Past months"
+          description="See how earlier months went"
+          icon={CalendarClock}
+          trailing={chevron}
+          onPress={() => router.push(ROUTE_PATHS.HISTORY)}
+        />
+      </Animated.View>
+
       <CategorySheet
         key={sheetKey}
         visible={isSheetVisible}
         isEdit={isEditing}
         initialLabel={sheetInitialLabel}
         initialPercent={sheetInitialPercent}
+        initialIsSavings={sheetInitialIsSavings}
+        savingsElsewhere={savingsElsewhere}
         otherPercent={otherPercent}
         onSave={saveCategory}
         onDelete={deleteCategory}

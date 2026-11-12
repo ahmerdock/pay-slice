@@ -3,7 +3,9 @@ import { cardStyles } from "./card.styles";
 import { ICardProps } from "./card.interface";
 
 export default function Card(props: ICardProps) {
-  const { children, highlighted = false } = props;
+  const { children, highlighted = false, stacked = false } = props;
 
-  return <View style={cardStyles.container(highlighted)}>{children}</View>;
+  return (
+    <View style={cardStyles.container(highlighted, stacked)}>{children}</View>
+  );
 }

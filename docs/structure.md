@@ -6,20 +6,20 @@ This document explains how the project is laid out and the patterns to follow wh
 
 Pay Slice is an Expo (SDK 57) React Native expense manager, built for Android first. iOS config is kept so a later iOS release needs minimal work; web is not supported.
 
-| Concern | Choice |
-|---|---|
-| Navigation | Expo Router (file-based), bottom tabs with a custom tab bar |
-| Styling and theming | `react-native-unistyles` (light and dark themes) |
-| Persisted data | `react-native-mmkv` (the chosen theme, and the Budget screen's income and categories) |
-| Icons | `lucide-react-native`, plus two local brand logos |
-| Fonts | DM Sans (400, 500 and 700) for all text, via `@expo-google-fonts` |
-| In-app purchases | `expo-iap` (one-time tips on the Help Me tab) |
-| Toasts | `react-native-toast-message` |
-| Gestures | `react-native-gesture-handler` |
-| Animation | `react-native-reanimated` (tab pill, switch, category row layout transitions) |
-| Clipboard | `expo-clipboard` (copies the feedback email when no mail app exists) |
-| Haptics | `expo-haptics` through `utils/haptics.ts` (Android uses `performAndroidHapticsAsync`, so `VIBRATE` stays blocked) |
-| Tests | Jest with the `jest-expo` preset |
+| Concern             | Choice                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Navigation          | Expo Router (file-based), bottom tabs with a custom tab bar                                                       |
+| Styling and theming | `react-native-unistyles` (light and dark themes)                                                                  |
+| Persisted data      | `react-native-mmkv` (the chosen theme, the Budget screen's income and categories, and the saved past months)      |
+| Icons               | `lucide-react-native`, plus two local brand logos                                                                 |
+| Fonts               | DM Sans (400, 500 and 700) for all text, via `@expo-google-fonts`                                                 |
+| In-app purchases    | `expo-iap` (one-time tips on the Help Me tab)                                                                     |
+| Toasts              | `react-native-toast-message`                                                                                      |
+| Gestures            | `react-native-gesture-handler`                                                                                    |
+| Animation           | `react-native-reanimated` (tab pill, switch, category row layout transitions)                                     |
+| Clipboard           | `expo-clipboard` (copies the feedback email when no mail app exists)                                              |
+| Haptics             | `expo-haptics` through `utils/haptics.ts` (Android uses `performAndroidHapticsAsync`, so `VIBRATE` stays blocked) |
+| Tests               | Jest with the `jest-expo` preset                                                                                  |
 
 Native modules (MMKV, Unistyles, `expo-iap`) mean the app needs a development build. It does not run in Expo Go: `npx expo run:android`.
 
@@ -50,7 +50,7 @@ pay-slice/
 src/
 ├── app/            Routes only (Expo Router). Thin files.
 ├── features/       One folder per screen: the screen's UI, logic, data
-├── layouts/        RootLayout (app shell) and TabsLayout (shared tab page layout)
+├── layouts/        RootLayout (app shell), TabsLayout (tab pages) and DetailLayout (pushed pages with a back button)
 ├── components/     Reusable UI components, plus a barrel (index.ts)
 ├── assets/icon/    Our own SVG icon components (GitHub, LinkedIn)
 ├── constants/      Route names, page titles, layout numbers and the tab bar style (`getTabBarStyle`)
@@ -65,6 +65,7 @@ Every file here is a route. Keep them thin: a route file only renders the matchi
 ```
 app/
 ├── _layout.tsx          Theme import, then renders layouts/root (RootLayout); re-exports expo-router's `ErrorBoundary` so a render error shows a retry screen instead of crashing
+├── history.tsx          Past months page (pushed from the Budget tab, no tab bar) -> features/history
 └── (tabs)/
     ├── _layout.tsx      `TabsNavigator`: tabs navigator using the custom tab bar
     ├── index.tsx        Budget tab      -> features/home (income and category split)
@@ -76,18 +77,20 @@ app/
 
 A feature folder holds everything for one screen:
 
-| File | Purpose |
-|---|---|
-| `index.tsx` | The screen component (markup only) |
-| `use-<feature>.ts` | The screen's logic and state, as a hook |
-| `<feature>.interface.ts` | Types for the hook and screen |
-| `<feature>.data.ts` | Static data (lists, labels, product IDs) |
-| `<feature>.utils.ts` | Pure helper functions |
-| `<feature>.styles.ts` | Unistyles styles |
+| File                     | Purpose                                  |
+| ------------------------ | ---------------------------------------- |
+| `index.tsx`              | The screen component (markup only)       |
+| `use-<feature>.ts`       | The screen's logic and state, as a hook  |
+| `<feature>.interface.ts` | Types for the hook and screen            |
+| `<feature>.data.ts`      | Static data (lists, labels, product IDs) |
+| `<feature>.utils.ts`     | Pure helper functions                    |
+| `<feature>.styles.ts`    | Unistyles styles                         |
 
 Create only the files a feature needs. Examples:
+
 - `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves to MMKV inside its handlers, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
 - `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
+- `history/`: the read-only Past months page. `history.utils.ts` has the pure rules (`getMonthKey`, `createSnapshot`, `rollOver`, `parseStoredHistory`, `toMonthCardRows`, with `history.utils.test.ts`), `history.storage.ts` reads and writes MMKV and runs `runMonthRollover`, `use-history.ts` holds which month is open, plus `history.data.ts` and `history.interface.ts`. It imports the budget types and maths from `features/home`; `home` never imports from `history`.
 - `help-me/`: `index.tsx`, `use-help-me.ts` (store connection, purchases and the success and error toasts), `help-me.data.ts` (tip tiers), `help-me.interface.ts`, `help-me.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `help-me.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
 
 ### `components/` (reusable UI)
@@ -102,12 +105,14 @@ components/card/
 ```
 
 Add `use-<name>.ts` when the component has logic (state, animation, handlers) and `<name>.utils.ts` or `<name>.data.ts` for helpers and static data. Current components:
+
 - `custom-switch/`: animation and toggle logic live in `use-custom-switch.ts`; the thumb travel distance is in `custom-switch.data.ts`.
 - `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.utils.ts` (the tab list: icon and label per route).
 - `tab-item/`: a single tab, with its own hook for the label animation (`MAX_LABEL_WIDTH` is in `tab-item.data.ts`).
 - `app-icon/`: renders any Lucide-style icon at a given size, color and stroke width. It owns `IBrandIconProps` and `IAppIcon` in `app-icon.interface.ts`, and the default stroke width is in `app-icon.data.ts`.
 - `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Help Me tier).
-- `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing; `use-category-sheet.ts` holds its form state, the over-100% warning and the ref that moves focus from the label field to the percentage field.
+- `month-card/`: one past month on the Past months page: month, income, saved amount, a compact allocation bar, and a category breakdown that opens on tap.
+- `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `allocation-bar/` has a `compact` mode (thinner, no caption) used inside month cards; `card/` has a `stacked` mode for top-to-bottom content. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing, and has a "Counts as savings" switch; `use-category-sheet.ts` holds its form state, the over-100% warning and the ref that moves focus from the label field to the percentage field.
 - Components never import from `features/`.
 
 `components/index.ts` is the barrel. Every component is exported from it.
@@ -117,6 +122,7 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 Each layout is a folder with the same anatomy as a component and is exported from `layouts/index.ts`.
 
 - `root/` (`RootLayout`): the app shell rendered by `app/_layout.tsx`. It loads fonts, keeps the splash screen up until they are ready, and renders the gesture root, safe area provider, status bar, stack and toast host. Its logic is in `use-root-layout.ts`.
+- `detail/` (`DetailLayout`): safe area, a Back button, the page title and a scrolling body, for pages opened from a tab. It has no tab bar, so it does not use `useBottomTabBarHeight`.
 - `tabs/` (`TabsLayout`): safe area, the page title (`ScreenTitle`), a scrolling body, and padding so content clears the floating tab bar. Every tab screen renders inside it and passes its title as `titleProps`.
 
 ### `assets/icon/` (our own icons)
@@ -143,6 +149,7 @@ Theme colours come from the theme everywhere except two places: the dimmed backd
 ## App icon and splash
 
 The icon is an emerald coin cut into pie slices, with one amber slice pulled out. The files are in `assets/`, and `app.json` points at them:
+
 - `images/icon.png`: the main icon (the coin, about 60% of the width, on a full-bleed `#0D0C0C` square).
 - `images/android-icon-foreground.png`, `android-icon-background.png` (solid `#0D0C0C`) and `android-icon-monochrome.png`: the Android adaptive icon. The coin, including the pulled-out slice, sits inside Android's 66dp safe circle (within 0.29 of the canvas width from the centre). Launchers keep only the monochrome layer's transparency and tint it one colour, so its rim and amber slice are opaque and the three green slices are see-through tones.
 - `images/splash-icon.png`: the splash image (the coin, about 78% of the width, on a transparent background), shown on `#0D0C0C`.
@@ -173,6 +180,15 @@ The tab is called Budget (`PAGE_TITLES.HOME`), and its code lives in `features/h
 - Under 100%, the "Unallocated" row shows the rest. Amounts are computed in whole cents and percentages in hundredths of a percent, and the unallocated amount is income minus the rounded rows, so the rows add up. At exactly 100% the row is hidden, so a cent or so of rounding difference can go unshown.
 - Income and categories are saved to MMKV under one key (`pay_slice_budget`) on every change, and read synchronously on start. Broken or missing data falls back to an empty budget.
 
+## Past months (history) behaviour
+
+- When the app opens, and again whenever it returns to the foreground, `runMonthRollover` compares the current calendar month (phone time) with the month stored as `lastMonth`. If a new month has started, the Budget as it was (income, categories, amounts) is saved as a snapshot for `lastMonth`, then `lastMonth` moves to the current month.
+- Only the last active month is saved, even if several months passed. A month with no income entered or no categories is not saved. A clock set earlier than `lastMonth` changes nothing. The first open after this feature shipped saves nothing, so users start with an empty history.
+- The Budget itself carries on unchanged into the new month: same categories and percentages, same income (editable).
+- A snapshot keeps its own copy of the categories and amounts, so later edits never change history. History keeps the 36 most recent months, newest first, under one MMKV key (`pay_slice_history`, holding `lastMonth` and `months`). Broken data falls back to empty history.
+- "Saved" is the amount of the category marked "Counts as savings" (an `isSavings` flag on the category). Only one category can have it: turning it on for one turns it off on the rest. A month with no such category shows no saved figure.
+- The "Past months" row at the bottom of the Budget tab opens the history page. Tapping a month opens its breakdown; one month is open at a time. Past months cannot be edited, and there is no export or clear button yet.
+
 ## Tests
 
-Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) and the purchase helpers (`help-me.utils.test.ts`). The screen hooks (`use-home`, `use-help-me`) and the category sheet are not unit-tested yet. Test files that import `help-me.data` must mock it, because its Lucide icon imports do not load under Jest.
+Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`help-me.utils.test.ts`) and the history rules (`history.utils.test.ts`). The screen hooks (`use-home`, `use-help-me`) and the category sheet are not unit-tested yet. Test files that import `help-me.data` must mock it, because its Lucide icon imports do not load under Jest.

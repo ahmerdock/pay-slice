@@ -5,7 +5,7 @@ import { IAllocationBarProps } from "./allocation-bar.interface";
 import { allocationBarStyles } from "./allocation-bar.styles";
 
 export default function AllocationBar(props: IAllocationBarProps) {
-  const { segments, totalPercent, remainingPercent } = props;
+  const { segments, totalPercent, remainingPercent, compact = false } = props;
   const isOver = remainingPercent < 0;
 
   const caption = isOver
@@ -13,19 +13,22 @@ export default function AllocationBar(props: IAllocationBarProps) {
     : `${formatPercent(totalPercent)} allocated`;
 
   return (
-    <View style={allocationBarStyles.container}>
-      <View style={allocationBarStyles.track}>
-        {segments.map((segment) => (
+    <View style={allocationBarStyles.container(compact)}>
+      <View style={allocationBarStyles.track(compact)}>
+        {segments.map((segment, index) => (
           <View
             key={segment.id}
             style={allocationBarStyles.segment(
               getSegmentWidthPercent(segment.percent, totalPercent),
               segment.color,
+              index === segments.length - 1,
             )}
           />
         ))}
       </View>
-      <Text style={allocationBarStyles.caption(isOver)}>{caption}</Text>
+      {compact ? null : (
+        <Text style={allocationBarStyles.caption(isOver)}>{caption}</Text>
+      )}
     </View>
   );
 }

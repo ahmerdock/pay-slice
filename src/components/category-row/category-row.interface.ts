@@ -4,5 +4,6 @@ export interface ICategoryRowProps {
   amountText: string;
   onPress?: () => void;
   color?: string;
+  badge?: string;
   tone?: "default" | "muted" | "warning";
 }

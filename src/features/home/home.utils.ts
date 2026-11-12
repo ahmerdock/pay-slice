@@ -37,7 +37,10 @@ const isCategory = (value: unknown): value is ICategory => {
     return false;
   }
 
-  const { id, label, percent, colorIndex } = value as Record<string, unknown>;
+  const { id, label, percent, colorIndex, isSavings } = value as Record<
+    string,
+    unknown
+  >;
 
   return (
     typeof id === "string" &&
@@ -47,6 +50,7 @@ const isCategory = (value: unknown): value is ICategory => {
     Number.isFinite(percent) &&
     percent > 0 &&
     percent <= 100 &&
+    (isSavings === undefined || typeof isSavings === "boolean") &&
     (colorIndex === undefined ||
       (Number.isInteger(colorIndex) && (colorIndex as number) >= 0))
   );

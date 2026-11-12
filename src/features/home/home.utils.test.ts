@@ -170,3 +170,21 @@ describe("category colour index", () => {
     ]);
   });
 });
+
+describe("savings flag", () => {
+  it("accepts saved categories with a boolean flag or none, and drops other values", () => {
+    const raw = JSON.stringify({
+      income: "100",
+      categories: [
+        { id: "a", label: "A", percent: 10, isSavings: true },
+        { id: "b", label: "B", percent: 10 },
+        { id: "c", label: "C", percent: 10, isSavings: "yes" },
+      ],
+    });
+
+    expect(parseStoredBudget(raw).categories.map((c) => c.id)).toEqual([
+      "a",
+      "b",
+    ]);
+  });
+});
