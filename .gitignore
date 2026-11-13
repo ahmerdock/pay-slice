@@ -58,3 +58,6 @@ example
 
 # test coverage
 coverage/
+
+# google play service account key
+pay-slice-*.json
