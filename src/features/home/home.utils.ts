@@ -13,14 +13,34 @@ export const computeBreakdown = (
   let totalBasisPoints = 0;
   let allocatedCents = 0;
 
-  const rows = categories.map((category) => {
+  const cents = categories.map((category) => {
     const basisPoints = Math.round(category.percent * 100);
-    const cents = Math.round((incomeCents * basisPoints) / 10000);
 
     totalBasisPoints += basisPoints;
-    allocatedCents += cents;
 
-    return { ...category, amount: cents / 100 };
+    return Math.round((incomeCents * basisPoints) / 10000);
+  });
+
+  // A full 100% split must add up to the income exactly. Rounding each share
+  // can leave a cent over or under, so the difference goes to the savings
+  // category (or the last one when there is none).
+  if (totalBasisPoints === 10000 && categories.length > 0) {
+    const savingsIndex = categories.findIndex(
+      (category) => category.isSavings === true,
+    );
+    const target = savingsIndex >= 0 ? savingsIndex : categories.length - 1;
+    const others = cents.reduce(
+      (total, value, index) => (index === target ? total : total + value),
+      0,
+    );
+
+    cents[target] = incomeCents - others;
+  }
+
+  const rows = categories.map((category, index) => {
+    allocatedCents += cents[index];
+
+    return { ...category, amount: cents[index] / 100 };
   });
 
   return {

@@ -50,6 +50,32 @@ describe("computeBreakdown", () => {
     expect(Math.round(sum * 100)).toBe(10000);
   });
 
+  it("gives the rounding leftover to savings on a full 100% split", () => {
+    const result = computeBreakdown(100.01, [
+      category("rent", 50),
+      { ...category("savings", 50), isSavings: true },
+    ]);
+
+    expect(result.rows.map((row) => row.amount)).toEqual([50.01, 50]);
+    expect(result.remainingAmount).toBe(0);
+  });
+
+  it("gives the leftover to the last category when there is no savings", () => {
+    const result = computeBreakdown(100.01, [
+      category("a", 50),
+      category("b", 50),
+    ]);
+
+    expect(result.rows.map((row) => row.amount)).toEqual([50.01, 50]);
+    expect(result.remainingAmount).toBe(0);
+  });
+
+  it("leaves the remainder alone when the split is under 100%", () => {
+    const result = computeBreakdown(100.01, [category("a", 50)]);
+
+    expect(result.remainingAmount).toBe(50);
+  });
+
   it("handles zero income and no categories", () => {
     expect(computeBreakdown(0, [category("a", 10)]).rows[0].amount).toBe(0);
 
