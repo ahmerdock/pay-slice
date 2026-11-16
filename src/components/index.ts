@@ -13,3 +13,4 @@ export { default as ScreenTitle } from "./screen-title";
 export { default as SegmentedControl } from "./segmented-control";
 export { default as ShortHeading } from "./short-heading";
 export { default as TabItem } from "./tab-item";
+export { default as UpdateBanner } from "./update-banner";

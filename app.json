@@ -2,7 +2,13 @@
   "expo": {
     "name": "Pay Slice",
     "slug": "pay-slice",
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/3c6569e7-dc64-4fdb-bf76-c7c3815983db"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "payslice",
