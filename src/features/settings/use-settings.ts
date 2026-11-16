@@ -6,11 +6,12 @@ import { UnistylesRuntime } from "react-native-unistyles";
 import { tapHaptic } from "@/utils/haptics";
 import { showError, showInfo } from "@/utils/toast";
 import {
-  mmkvStorage,
+  applyThemeMode,
   parseThemeMode,
   THEME_STORAGE_KEY,
   type ThemeMode,
-} from "@/theme/unistyles";
+} from "@/theme/appearance";
+import { mmkvStorage } from "@/theme/unistyles";
 import {
   FEEDBACK_EMAIL,
   FEEDBACK_FORM_URL,
@@ -33,12 +34,7 @@ export default function useSettings(): IUseSettingsReturn {
       return;
     }
 
-    if (mode === "system") {
-      UnistylesRuntime.setAdaptiveThemes(true);
-    } else {
-      UnistylesRuntime.setAdaptiveThemes(false);
-      UnistylesRuntime.setTheme(mode);
-    }
+    applyThemeMode(mode, UnistylesRuntime);
 
     mmkvStorage.set(THEME_STORAGE_KEY, mode);
     setThemeMode(mode);

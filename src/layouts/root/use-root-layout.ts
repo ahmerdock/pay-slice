@@ -5,6 +5,7 @@ import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
 import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import * as SplashScreen from "expo-splash-screen";
+import * as SystemUI from "expo-system-ui";
 import { useUnistyles } from "react-native-unistyles";
 import { runMonthRollover } from "@/features/history/history.storage";
 
@@ -12,7 +13,7 @@ import { runMonthRollover } from "@/features/history/history.storage";
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function useRootLayout() {
-  const { rt } = useUnistyles();
+  const { rt, theme } = useUnistyles();
 
   const [loaded, error] = useFonts({
     DMSans_400Regular,
@@ -34,6 +35,14 @@ export default function useRootLayout() {
     return () => subscription.remove();
   }, []);
 
+  // Paints the native root view in the theme's background too, so there is no
+  // white flash behind a screen while it slides in or the keyboard moves.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(theme.colors.background).catch(
+      () => undefined,
+    );
+  }, [theme.colors.background]);
+
   useEffect(() => {
     if (loaded || error) {
       SplashScreen.hideAsync().catch(() => undefined);
@@ -43,5 +52,6 @@ export default function useRootLayout() {
   return {
     isReady: loaded || !!error,
     statusBarStyle: rt.themeName === "dark" ? "light" : "dark",
+    backgroundColor: theme.colors.background,
   } as const;
 }

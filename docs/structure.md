@@ -115,6 +115,7 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 - `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Help Me tier).
 - `month-card/`: one past month on the Past months page: month, income, saved amount, a compact allocation bar, and a category breakdown that opens on tap.
 - `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `allocation-bar/` has a `compact` mode (thinner, no caption) used inside month cards; `card/` has a `stacked` mode for top-to-bottom content. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing, and has a "Counts as savings" switch; `use-category-sheet.ts` holds its form state, the over-100% warning and the ref that moves focus from the label field to the percentage field.
+- `app-toast/`: the themed toast host (`AppToast`, mounted once in `RootLayout`), a card on the theme's colours with a coloured left stripe per type (`app-toast.utils.ts`: success uses `primary`, error `danger`, info `warning`). Messages are still sent through `utils/toast.ts`.
 - `update-banner/`: the "Update ready" card shown at the top of the screen. It is presentational (props: `visible`, `onRestart`, `onDismiss`), mounted once in `RootLayout`, and its wrapper uses `pointerEvents="box-none"` so only the card captures touches. It is not a `Modal`.
 - Components never import from `features/`.
 
@@ -155,18 +156,18 @@ The icon is an emerald coin cut into pie slices, with one amber slice pulled out
 
 - `images/icon.png`: the main icon (the coin, about 60% of the width, on a full-bleed `#0D0C0C` square).
 - `images/android-icon-foreground.png`, `android-icon-background.png` (solid `#0D0C0C`) and `android-icon-monochrome.png`: the Android adaptive icon. The coin, including the pulled-out slice, sits inside Android's 66dp safe circle (within 0.29 of the canvas width from the centre). Launchers keep only the monochrome layer's transparency and tint it one colour, so its rim and amber slice are opaque and the three green slices are see-through tones.
-- `images/splash-icon.png`: the splash image (the coin, about 78% of the width, on a transparent background), shown on `#0D0C0C`.
+- `images/splash-icon.png`: the splash image (the coin, about 78% of the width, on a transparent background), shown on `#FDFDFD` in light mode and `#0D0C0C` in dark mode.
 - `expo.icon/`: the iOS icon (`Assets/coin.png` is its layer, named in `icon.json`).
 
 All are 1024×1024 PNGs. The master art is not kept in the repo, so to change the icon, replace these files directly. The foreground, splash and iOS layer need a transparent background, and the generated `android/` and `ios/` folders keep their own copies of the icons, so run `npx expo prebuild` for the platform after changing them.
 
 ## Theme
 
-`theme/unistyles.ts` defines the light and dark themes, loads the saved theme from MMKV and registers them with Unistyles.
+`theme/unistyles.ts` builds the light and dark themes from `theme/colors.ts` (the colour tokens, kept free of native modules so Jest can test them), loads the saved theme from MMKV and registers them with Unistyles. `theme/appearance.ts` holds the pure parts: `ThemeMode`, `parseThemeMode` and `applyThemeMode`. `appearance.test.ts` and `contrast.test.ts` cover them; the contrast test keeps text at 4.5:1 and toast stripes and category colours at 3:1 in both themes.
 
 - Fonts: one family, DM Sans, as `theme.typography.body.regular | medium | bold`. Use bold for titles and small section labels, medium for amounts and emphasis, regular for body text. DM Sans has proportional digits and no tabular-figure feature, so amounts do not line up digit for digit; if that is ever needed, Inter has `tnum`.
 - Theme colors beyond the basics: `onPrimary` (text and icons on the primary color), `pill`, `pillEnd` and `onPill` (the tab bar pill gradient and the near-white text, icons and switch thumb on it, identical in both themes so the label stays at 5.4:1 or better), `border` (the 1px hairline on cards, inputs and the tab bar), `track` (muted switch track and sheet handle), `warning` (over-100% messages), `danger` (the Delete button) and `categoryPalette` (six colours; each category stores a `colorIndex` chosen when it is created, the lowest one not in use, and wraps past six. Older saves without one fall back to their list position). Add new colors to both themes.
-- Theme mode is System, Light or Dark (`ThemeMode`), stored under `THEME_STORAGE_KEY`. System uses Unistyles adaptive themes; a legacy stored `light` or `dark` stays valid. The Settings tab sets it with `SegmentedControl`.
+- Theme mode is System, Light or Dark (`ThemeMode`), stored under `THEME_STORAGE_KEY` (both in `theme/appearance.ts`). System uses Unistyles adaptive themes; a legacy stored `light` or `dark` stays valid. The Settings tab sets it with `SegmentedControl`.
 
 ## App updates
 

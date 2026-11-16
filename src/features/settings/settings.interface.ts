@@ -1,4 +1,4 @@
-import type { ThemeMode } from "@/theme/unistyles";
+import type { ThemeMode } from "@/theme/appearance";
 
 export type HelpRowKey = "feedback" | "rate" | "share";
 
