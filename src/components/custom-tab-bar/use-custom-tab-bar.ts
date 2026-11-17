@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutChangeEvent } from "react-native";
-import {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from "react-native-reanimated";
+import { Animated, LayoutChangeEvent } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 import { ICustomTabBarProps } from "./custom-tab-bar.interface";
 
@@ -17,27 +12,30 @@ export default function useCustomTabBar(props: ICustomTabBarProps) {
   const tabCount = state.routes.length;
   const tabWidth = tabBarWidth > 0 ? tabBarWidth / tabCount : 0;
 
-  const pillX = useSharedValue(0);
+  // React Native's Animated, not Reanimated: a Reanimated shared value here was
+  // reset to its first value when the app resumed, leaving the pill on the
+  // first tab while another tab was active.
+  const [pillX] = useState(() => new Animated.Value(0));
 
   const onLayout = (e: LayoutChangeEvent) => {
     const width = e.nativeEvent.layout.width;
     setTabBarWidth(width);
-    pillX.value = state.index * (width / tabCount);
+    pillX.setValue(state.index * (width / tabCount));
   };
 
   useEffect(() => {
     if (tabWidth > 0) {
-      pillX.value = withSpring(state.index * tabWidth, {
+      Animated.spring(pillX, {
+        toValue: state.index * tabWidth,
         damping: 18,
         stiffness: 180,
         mass: 0.7,
-      });
+        useNativeDriver: true,
+      }).start();
     }
   }, [state.index, tabWidth, pillX]);
 
-  const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillX.value }],
-  }));
+  const pillStyle = { transform: [{ translateX: pillX }] };
 
   const getOnPress = (routeKey: string, routeName: string) => () => {
     const isFocused = state.routes[state.index].key === routeKey;

@@ -1,16 +1,13 @@
-import { Pressable } from "react-native";
-import Animated from "react-native-reanimated";
+import { Pressable, Text, View } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 import AppIcon from "../app-icon";
 import { ITabItemProps } from "./tab-item.interface";
 import { tabItemStyles } from "./tab-item.styles";
-import useTabItem from "./use-tab-item";
 
 export default function TabItem(props: ITabItemProps) {
   const { icon, label, isFocused, onPress } = props;
 
   const { theme } = useUnistyles();
-  const { labelWrapperStyle } = useTabItem(props);
 
   return (
     <Pressable
@@ -26,16 +23,21 @@ export default function TabItem(props: ITabItemProps) {
         size={20}
         color={isFocused ? theme.colors.onPill : theme.colors.textSecondary}
       />
-      {/* Animated wrapper collapses width to 0 so icon stays centered when inactive */}
-      <Animated.View style={[tabItemStyles.labelWrapper, labelWrapperStyle]}>
-        <Animated.Text
-          allowFontScaling={false}
-          numberOfLines={1}
-          style={tabItemStyles.text}
-        >
-          {label}
-        </Animated.Text>
-      </Animated.View>
+      {/* Only the focused tab shows its label, so an inactive icon stays centered.
+          This is a plain View and Text on purpose: a Reanimated view here lost
+          its state on the first touch after the app resumed, and the label
+          disappeared. The pill still slides. */}
+      {isFocused ? (
+        <View style={tabItemStyles.labelWrapper}>
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            style={tabItemStyles.text}
+          >
+            {label}
+          </Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }

@@ -1,5 +1,4 @@
-import { View } from "react-native";
-import Animated from "react-native-reanimated";
+import { Animated, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_BAR_MARGIN } from "@/constants/layout";
@@ -15,7 +14,6 @@ export default function CustomTabBar(props: ICustomTabBarProps) {
 
   const {
     tabBarWidth,
-    pillX,
     tabWidth,
     pillStyle,
     gradientColors,
@@ -58,9 +56,6 @@ export default function CustomTabBar(props: ICustomTabBarProps) {
             label={config.label}
             isFocused={isFocused}
             onPress={getOnPress(route.key, route.name)}
-            pillX={pillX}
-            tabIndex={index}
-            tabWidth={tabWidth}
           />
         );
       })}

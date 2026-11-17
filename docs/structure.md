@@ -110,7 +110,7 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 
 - `custom-switch/`: animation and toggle logic live in `use-custom-switch.ts`; the thumb travel distance is in `custom-switch.data.ts`.
 - `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.utils.ts` (the tab list: icon and label per route).
-- `tab-item/`: a single tab, with its own hook for the label animation (`MAX_LABEL_WIDTH` is in `tab-item.data.ts`).
+- `tab-item/`: a single tab: the icon, plus the label when it is focused. The pill slides with React Native's own `Animated` (native driver), and the tab label is a plain `View` and `Text` shown only on the focused tab. Reanimated is deliberately not used here: its shared values and animated views were reset when the app resumed (after backgrounding or a purchase sheet), which left the pill on the wrong tab and hid the label.
 - `app-icon/`: renders any Lucide-style icon at a given size, color and stroke width. It owns `IBrandIconProps` and `IAppIcon` in `app-icon.interface.ts`, and the default stroke width is in `app-icon.data.ts`.
 - `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Support tier).
 - `month-card/`: one past month on the Past months page: month, income, saved amount, a compact allocation bar, and a category breakdown that opens on tap.
