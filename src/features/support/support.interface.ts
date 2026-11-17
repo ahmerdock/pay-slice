@@ -1,12 +1,12 @@
-export interface IHelpMeProductDetails {
+export interface ISupportProductDetails {
   id: string;
   displayPrice: string;
 }
 
-export interface IUseHelpMeReturn {
+export interface IUseSupportReturn {
   isAvailable: boolean;
   isProductsLoading: boolean;
-  productsById: Record<string, IHelpMeProductDetails | undefined>;
+  productsById: Record<string, ISupportProductDetails | undefined>;
   purchasingProductId: string | null;
   purchase: (productId: string) => Promise<void>;
 }

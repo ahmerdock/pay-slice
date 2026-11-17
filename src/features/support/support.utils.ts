@@ -1,13 +1,13 @@
 import { ErrorCode } from "expo-iap";
 import { showInfo, showSuccess } from "@/utils/toast";
-import { HELP_ME_PRODUCT_IDS, HELP_ME_PRODUCTS } from "./help-me.data";
+import { SUPPORT_PRODUCT_IDS, SUPPORT_PRODUCTS } from "./support.data";
 
-export const HELP_ME_SKUS = Object.values(HELP_ME_PRODUCT_IDS);
+export const SUPPORT_SKUS = Object.values(SUPPORT_PRODUCT_IDS);
 
-const HELP_ME_SKU_SET = new Set<string>(HELP_ME_SKUS);
+const SUPPORT_SKU_SET = new Set<string>(SUPPORT_SKUS);
 
-export const isHelpMeProductId = (productId: string): boolean =>
-  HELP_ME_SKU_SET.has(productId);
+export const isSupportProductId = (productId: string): boolean =>
+  SUPPORT_SKU_SET.has(productId);
 
 export const isUserCancelledError = (error: unknown): boolean => {
   if (error && typeof error === "object" && "code" in error) {
@@ -40,7 +40,7 @@ export const getErrorMessage = (error: unknown): string => {
 };
 
 export const showThanks = (productId: string) => {
-  const tier = HELP_ME_PRODUCTS.find((product) => product.id === productId);
+  const tier = SUPPORT_PRODUCTS.find((product) => product.id === productId);
 
   showSuccess(tier?.successMessage ?? "Thank you for your support!");
 };

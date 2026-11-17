@@ -4,20 +4,20 @@ import { getAvailablePurchases, useIAP } from "expo-iap";
 import type { Purchase } from "expo-iap";
 import {
   getErrorMessage,
-  HELP_ME_SKUS,
-  isHelpMeProductId,
+  SUPPORT_SKUS,
+  isSupportProductId,
   isPendingError,
   isUserCancelledError,
   showPending,
   showThanks,
-} from "./help-me.utils";
+} from "./support.utils";
 import { showError } from "@/utils/toast";
 import type {
-  IHelpMeProductDetails,
-  IUseHelpMeReturn,
-} from "./help-me.interface";
+  ISupportProductDetails,
+  IUseSupportReturn,
+} from "./support.interface";
 
-export default function useHelpMe(): IUseHelpMeReturn {
+export default function useSupport(): IUseSupportReturn {
   const isAvailable = Platform.OS === "android";
 
   const [isProductsLoading, setIsProductsLoading] = useState(false);
@@ -98,7 +98,7 @@ export default function useHelpMe(): IUseHelpMeReturn {
     finishTransaction,
   } = useIAP({
     onPurchaseSuccess: async (purchase: Purchase) => {
-      if (!isHelpMeProductId(purchase.productId)) {
+      if (!isSupportProductId(purchase.productId)) {
         return;
       }
 
@@ -132,9 +132,9 @@ export default function useHelpMe(): IUseHelpMeReturn {
       return {};
     }
 
-    return products.reduce<Record<string, IHelpMeProductDetails>>(
+    return products.reduce<Record<string, ISupportProductDetails>>(
       (acc, product) => {
-        if (!isHelpMeProductId(product.id)) {
+        if (!isSupportProductId(product.id)) {
           return acc;
         }
 
@@ -161,7 +161,7 @@ export default function useHelpMe(): IUseHelpMeReturn {
 
       for (const purchase of pendingPurchases) {
         if (
-          !isHelpMeProductId(purchase.productId) ||
+          !isSupportProductId(purchase.productId) ||
           purchase.purchaseState === "pending"
         ) {
           continue;
@@ -176,7 +176,7 @@ export default function useHelpMe(): IUseHelpMeReturn {
         } catch (pendingError) {
           hasFailure = true;
           console.warn(
-            "[useHelpMe] Failed to consume pending purchase:",
+            "[useSupport] Failed to consume pending purchase:",
             pendingError,
           );
         }
@@ -188,7 +188,7 @@ export default function useHelpMe(): IUseHelpMeReturn {
       }
     } catch (pendingError) {
       console.warn(
-        "[useHelpMe] Failed to fetch pending purchases:",
+        "[useSupport] Failed to fetch pending purchases:",
         pendingError,
       );
     }
@@ -205,7 +205,7 @@ export default function useHelpMe(): IUseHelpMeReturn {
       setIsProductsLoading(true);
 
       try {
-        await fetchProducts({ skus: HELP_ME_SKUS, type: "in-app" });
+        await fetchProducts({ skus: SUPPORT_SKUS, type: "in-app" });
         if (!cancelled) {
           await consumePendingPurchases();
         }

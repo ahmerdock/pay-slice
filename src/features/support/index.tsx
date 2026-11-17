@@ -3,11 +3,11 @@ import { useUnistyles } from "react-native-unistyles";
 import { PAGE_TITLES } from "@/constants/routes";
 import { ActionCard, actionCardStyles, ShortHeading } from "@/components";
 import { TabsLayout } from "@/layouts";
-import { HELP_ME_PRODUCTS } from "./help-me.data";
-import { helpMeStyles } from "./help-me.styles";
-import useHelpMe from "./use-help-me";
+import { SUPPORT_PRODUCTS } from "./support.data";
+import { supportStyles } from "./support.styles";
+import useSupport from "./use-support";
 
-export default function HelpMe() {
+export default function Support() {
   const { theme } = useUnistyles();
   const {
     isAvailable,
@@ -15,23 +15,23 @@ export default function HelpMe() {
     productsById,
     purchasingProductId,
     purchase,
-  } = useHelpMe();
+  } = useSupport();
 
   return (
-    <TabsLayout titleProps={{ title: PAGE_TITLES.HELP_ME }}>
+    <TabsLayout titleProps={{ title: PAGE_TITLES.SUPPORT }}>
       <ShortHeading heading="SUPPORT THE APP" />
 
-      <Text style={helpMeStyles.intro}>
+      <Text style={supportStyles.intro}>
         Pay Slice is free and has no ads. A tip helps keep it that way.
       </Text>
 
       {!isAvailable ? (
-        <Text style={helpMeStyles.notice}>
+        <Text style={supportStyles.notice}>
           Tips are only available on Android with Google Play.
         </Text>
       ) : null}
 
-      {HELP_ME_PRODUCTS.map((tier) => {
+      {SUPPORT_PRODUCTS.map((tier) => {
         const isPurchasing = purchasingProductId === tier.id;
         const displayPrice = productsById[tier.id]?.displayPrice;
 

@@ -18,7 +18,7 @@ export default function TabsNavigator() {
       }}
     >
       <Tabs.Screen name={ROUTE_NAMES.HOME} />
-      <Tabs.Screen name={ROUTE_NAMES.HELP_ME} />
+      <Tabs.Screen name={ROUTE_NAMES.SUPPORT} />
       <Tabs.Screen name={ROUTE_NAMES.SETTINGS} />
     </Tabs>
   );

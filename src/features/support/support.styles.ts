@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native-unistyles";
 
-export const helpMeStyles = StyleSheet.create((theme) => ({
+export const supportStyles = StyleSheet.create((theme) => ({
   intro: {
     fontSize: 14,
     lineHeight: 20,

@@ -1,14 +1,14 @@
 import { ErrorCode } from "expo-iap";
 import {
   getErrorMessage,
-  HELP_ME_SKUS,
-  isHelpMeProductId,
+  SUPPORT_SKUS,
+  isSupportProductId,
   isPendingError,
   isUserCancelledError,
-} from "./help-me.utils";
+} from "./support.utils";
 
-jest.mock("./help-me.data", () => ({
-  HELP_ME_PRODUCT_IDS: { small: "tip_small", large: "tip_large" },
+jest.mock("./support.data", () => ({
+  SUPPORT_PRODUCT_IDS: { small: "tip_small", large: "tip_large" },
 }));
 
 describe("isUserCancelledError", () => {
@@ -44,10 +44,10 @@ describe("getErrorMessage", () => {
   });
 });
 
-describe("isHelpMeProductId", () => {
+describe("isSupportProductId", () => {
   it("accepts known SKUs and rejects unknown ones", () => {
-    expect(isHelpMeProductId(HELP_ME_SKUS[0])).toBe(true);
-    expect(isHelpMeProductId("not-a-sku")).toBe(false);
+    expect(isSupportProductId(SUPPORT_SKUS[0])).toBe(true);
+    expect(isSupportProductId("not-a-sku")).toBe(false);
   });
 });
 

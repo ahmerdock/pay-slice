@@ -8,6 +8,6 @@ export const TAB_CONFIG: Partial<
   Record<string, { icon: IAppIcon; label: string }>
 > = {
   [ROUTE_NAMES.HOME]: { icon: Wallet, label: PAGE_TITLES.HOME },
-  [ROUTE_NAMES.HELP_ME]: { icon: HeartHandshake, label: PAGE_TITLES.HELP_ME },
+  [ROUTE_NAMES.SUPPORT]: { icon: HeartHandshake, label: PAGE_TITLES.SUPPORT },
   [ROUTE_NAMES.SETTINGS]: { icon: Settings, label: PAGE_TITLES.SETTINGS },
 };
