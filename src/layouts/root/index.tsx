@@ -4,7 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppToast, UpdateBanner } from "@/components";
 import { ROUTE_NAMES } from "@/constants/routes";
-import useAppUpdate from "@/features/app-update/use-app-update";
+import useAppUpdate from "@/lib/app-update/use-app-update";
 import { rootStyles } from "./root.styles";
 import useRootLayout from "./use-root-layout";
 

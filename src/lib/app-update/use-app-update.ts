@@ -25,8 +25,7 @@ export default function useAppUpdate(): IUseAppUpdate {
       isUpdatePending,
       updateId,
       dismissedId,
-    }) &&
-    !(updateId === undefined && dismissedWithoutId);
+    }) && !(updateId === undefined && dismissedWithoutId);
 
   const onRestart = () => {
     tapHaptic();

@@ -53,6 +53,7 @@ src/
 ├── features/       One folder per screen: the screen's UI, logic, data
 ├── layouts/        RootLayout (app shell), TabsLayout (tab pages) and DetailLayout (pushed pages with a back button)
 ├── components/     Reusable UI components, plus a barrel (index.ts)
+├── lib/            Non-UI app logic that is not a screen (app-update)
 ├── assets/icon/    Our own SVG icon components (GitHub, LinkedIn)
 ├── constants/      Route names, page titles, layout numbers and the tab bar style (`getTabBarStyle`)
 ├── utils/          Small shared helpers (number formatting and input cleaning, haptics, toasts)
@@ -92,7 +93,6 @@ Create only the files a feature needs. Examples:
 - `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves to MMKV inside its handlers, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
 - `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
 - `history/`: the read-only Past months page. `history.utils.ts` has the pure rules (`getMonthKey`, `createSnapshot`, `rollOver`, `parseStoredHistory`, `toMonthCardRows`, with `history.utils.test.ts`), `history.storage.ts` reads and writes MMKV and runs `runMonthRollover`, `use-history.ts` holds which month is open, plus `history.data.ts` and `history.interface.ts`. It imports the budget types and maths from `features/home`; `home` never imports from `history`.
-- `app-update/`: the logic behind the update banner. `use-app-update.ts` reads `useUpdates` from `expo-updates` and returns whether the banner is visible plus the Restart and Dismiss handlers; `app-update.utils.ts` has the pure visibility rule (`shouldShowUpdateBanner`, with `app-update.utils.test.ts`, kept free of `expo-updates` so Jest never loads the native module); `app-update.storage.ts` keeps the last dismissed update id in MMKV; plus `app-update.data.ts` and `app-update.interface.ts`. It runs no check of its own (see "App updates" below).
 - `support/`: `index.tsx`, `use-support.ts` (store connection, purchases and the success and error toasts), `support.data.ts` (tip tiers), `support.interface.ts`, `support.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `support.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
 
 ### `components/` (reusable UI)
@@ -132,6 +132,10 @@ Each layout is a folder with the same anatomy as a component and is exported fro
 ### `assets/icon/` (our own icons)
 
 Lucide 1.x no longer includes brand logos, so `github.tsx` and `linkedin.tsx` are small outlined SVG components built with `react-native-svg`. They are exported from `index.ts`, import their prop type (`IBrandIconProps`) from `@/components/app-icon/app-icon.interface`, and take `size`, `color` and `strokeWidth` like Lucide icons. Add any other custom icon here.
+
+### `lib/app-update/` (the update banner's logic)
+
+Non-UI logic that is not a screen. `use-app-update.ts` reads `useUpdates` from `expo-updates` and returns whether the banner is visible plus the Restart and Dismiss handlers; `app-update.utils.ts` has the pure visibility rule (`shouldShowUpdateBanner`, with `app-update.utils.test.ts`, kept free of `expo-updates` so Jest never loads the native module); `app-update.storage.ts` keeps the last dismissed update id in MMKV; plus `app-update.data.ts` and `app-update.interface.ts`. It runs no check of its own (see "App updates" below). `RootLayout` calls the hook and passes the result to `UpdateBanner`.
 
 ### `utils/`
 

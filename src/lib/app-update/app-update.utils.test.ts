@@ -25,15 +25,15 @@ describe("shouldShowUpdateBanner", () => {
   });
 
   it("hides the banner for an update the user already dismissed", () => {
-    expect(shouldShowUpdateBanner({ ...pending, dismissedId: "update-2" })).toBe(
-      false,
-    );
+    expect(
+      shouldShowUpdateBanner({ ...pending, dismissedId: "update-2" }),
+    ).toBe(false);
   });
 
   it("shows the banner again for a newer update after a dismissal", () => {
-    expect(shouldShowUpdateBanner({ ...pending, dismissedId: "update-1" })).toBe(
-      true,
-    );
+    expect(
+      shouldShowUpdateBanner({ ...pending, dismissedId: "update-1" }),
+    ).toBe(true);
   });
 
   it("never matches a stored dismissal when the update has no id", () => {
