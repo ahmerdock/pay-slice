@@ -9,7 +9,7 @@ Enter a monthly income, add categories with a percentage, and see how much of th
 - Monthly income and budget categories, each with a percentage; the split is shown as amounts and as a bar.
 - Past months are saved to a history when a new month starts.
 - Light, dark or system theme, saved between launches.
-- A Help Me tab with one-time tips, and Settings with feedback, rating, sharing and contact links.
+- A Support tab with one-time tips, and Settings with feedback, rating, sharing and contact links.
 - A non-blocking banner when an over-the-air update is ready.
 
 Categories, income and history are saved on the device only. Nothing is sent anywhere.
@@ -60,5 +60,5 @@ Bump `version` in `app.json` whenever a change touches native code or adds a nat
 
 ## Notes
 
-- **Tips:** purchases need three one-time products (`tip_coffee`, `tip_lunch`, `tip_feature`) set up in Google Play Console for the package `com.ahmerdock.payslice`, and a build installed from a Play test track. Without them the tip cards stay disabled, which is expected on a local build. They live on the Help Me tab.
+- **Tips:** purchases need three one-time products (`tip_coffee`, `tip_lunch`, `tip_feature`) set up in Google Play Console for the package `com.ahmerdock.payslice`, and a build installed from a Play test track. Without them the tip cards stay disabled, which is expected on a local build. They live on the Support tab.
 - See [docs/structure.md](docs/structure.md) for the project layout and patterns. The stack is Expo SDK 57, Expo Router, Unistyles and MMKV.

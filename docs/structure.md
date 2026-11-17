@@ -13,7 +13,7 @@ Pay Slice is an Expo (SDK 57) React Native expense manager, built for Android fi
 | Persisted data      | `react-native-mmkv` (the chosen theme, the Budget screen's income and categories, and the saved past months)      |
 | Icons               | `lucide-react-native`, plus two local brand logos                                                                 |
 | Fonts               | DM Sans (400, 500 and 700) for all text, via `@expo-google-fonts`                                                 |
-| In-app purchases    | `expo-iap` (one-time tips on the Help Me tab)                                                                     |
+| In-app purchases    | `expo-iap` (one-time tips on the Support tab)                                                                     |
 | Toasts              | `react-native-toast-message`                                                                                      |
 | Over-the-air update | `expo-updates` (EAS Update), with a banner when a downloaded update is waiting                                    |
 | Gestures            | `react-native-gesture-handler`                                                                                    |
@@ -70,7 +70,7 @@ app/
 └── (tabs)/
     ├── _layout.tsx      `TabsNavigator`: tabs navigator using the custom tab bar
     ├── index.tsx        Budget tab      -> features/home (income and category split)
-    ├── help-me.tsx      Help Me tab     -> features/help-me
+    ├── support.tsx      Support tab     -> features/support
     └── settings.tsx     Settings tab    -> features/settings
 ```
 
@@ -93,7 +93,7 @@ Create only the files a feature needs. Examples:
 - `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
 - `history/`: the read-only Past months page. `history.utils.ts` has the pure rules (`getMonthKey`, `createSnapshot`, `rollOver`, `parseStoredHistory`, `toMonthCardRows`, with `history.utils.test.ts`), `history.storage.ts` reads and writes MMKV and runs `runMonthRollover`, `use-history.ts` holds which month is open, plus `history.data.ts` and `history.interface.ts`. It imports the budget types and maths from `features/home`; `home` never imports from `history`.
 - `app-update/`: the logic behind the update banner. `use-app-update.ts` reads `useUpdates` from `expo-updates` and returns whether the banner is visible plus the Restart and Dismiss handlers; `app-update.utils.ts` has the pure visibility rule (`shouldShowUpdateBanner`, with `app-update.utils.test.ts`, kept free of `expo-updates` so Jest never loads the native module); `app-update.storage.ts` keeps the last dismissed update id in MMKV; plus `app-update.data.ts` and `app-update.interface.ts`. It runs no check of its own (see "App updates" below).
-- `help-me/`: `index.tsx`, `use-help-me.ts` (store connection, purchases and the success and error toasts), `help-me.data.ts` (tip tiers), `help-me.interface.ts`, `help-me.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `help-me.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
+- `support/`: `index.tsx`, `use-support.ts` (store connection, purchases and the success and error toasts), `support.data.ts` (tip tiers), `support.interface.ts`, `support.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `support.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
 
 ### `components/` (reusable UI)
 
@@ -112,7 +112,7 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 - `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.utils.ts` (the tab list: icon and label per route).
 - `tab-item/`: a single tab, with its own hook for the label animation (`MAX_LABEL_WIDTH` is in `tab-item.data.ts`).
 - `app-icon/`: renders any Lucide-style icon at a given size, color and stroke width. It owns `IBrandIconProps` and `IAppIcon` in `app-icon.interface.ts`, and the default stroke width is in `app-icon.data.ts`.
-- `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Help Me tier).
+- `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Support tier).
 - `month-card/`: one past month on the Past months page: month, income, saved amount, a compact allocation bar, and a category breakdown that opens on tap.
 - `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `allocation-bar/` has a `compact` mode (thinner, no caption) used inside month cards; `card/` has a `stacked` mode for top-to-bottom content. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing, and has a "Counts as savings" switch; `use-category-sheet.ts` holds its form state, the over-100% warning and the ref that moves focus from the label field to the percentage field.
 - `app-toast/`: the themed toast host (`AppToast`, mounted once in `RootLayout`), a card on the theme's colours with a coloured left stripe per type (`app-toast.utils.ts`: success uses `primary`, error `danger`, info `warning`). Messages are still sent through `utils/toast.ts`.
@@ -177,9 +177,9 @@ All are 1024×1024 PNGs. The master art is not kept in the repo, so to change th
 - A dismissal is remembered per update id in MMKV (`dismissed_update_id`), so the same update does not nag again, and a newer one shows the banner. An update with no id (a rollback) is dismissed for the session only.
 - Nothing shows an error. Failed checks, downloads and restarts leave the app as it was, and the banner never appears when updates are disabled (development builds, Expo Go).
 
-## Help Me tips
+## Support tips
 
-- Three one-time products with the IDs `tip_coffee`, `tip_lunch` and `tip_feature` (see `help-me.data.ts`). They must exist in Google Play Console for the package `com.ahmerdock.payslice`.
+- Three one-time products with the IDs `tip_coffee`, `tip_lunch` and `tip_feature` (see `support.data.ts`). They must exist in Google Play Console for the package `com.ahmerdock.payslice`.
 
 ## Budget screen (Home) behaviour
 
@@ -203,4 +203,4 @@ The tab is called Budget (`PAGE_TITLES.HOME`), and its code lives in `features/h
 
 ## Tests
 
-Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`help-me.utils.test.ts`) the history rules (`history.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-help-me`, `use-app-update`), the update banner and the category sheet are not unit-tested yet. Test files that import `help-me.data` must mock it, because its Lucide icon imports do not load under Jest.
+Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.
