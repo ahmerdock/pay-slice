@@ -5,3 +5,8 @@ overrides:
   decode-uri-component@<0.5.1: '0.5.1'
 allowBuilds:
   unrs-resolver: true
+# picomatch ReDoS: no patched release exists and it is only reached through
+# Metro (build-time bundler), never shipped in the app. Remove once patched.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf

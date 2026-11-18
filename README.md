@@ -41,7 +41,7 @@ pnpm test
 pnpm audit --audit-level=high
 ```
 
-The same audit runs in CI (`.github/workflows/security-audit.yml`) on every push and pull request, and weekly.
+The same audit runs in CI (`.github/workflows/security-audit.yml`) on every push and pull request, and weekly. One build-time advisory (`picomatch`, reached only through Metro and never shipped in the app) is ignored in `pnpm-workspace.yaml` until a patched release exists.
 
 ## Builds
 
