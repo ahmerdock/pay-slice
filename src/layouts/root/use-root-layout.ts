@@ -43,15 +43,16 @@ export default function useRootLayout() {
     );
   }, [theme.colors.background]);
 
-  useEffect(() => {
-    if (loaded || error) {
-      SplashScreen.hideAsync().catch(() => undefined);
-    }
-  }, [loaded, error]);
+  // Hidden from the root view's layout, not when the fonts load, so the splash
+  // never fades out over a screen that has not been drawn yet.
+  const onLayoutRootView = () => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  };
 
   return {
     isReady: loaded || !!error,
     statusBarStyle: rt.themeName === "dark" ? "light" : "dark",
     backgroundColor: theme.colors.background,
+    onLayoutRootView,
   } as const;
 }
