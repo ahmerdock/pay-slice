@@ -1,4 +1,4 @@
-import { Text, TextInput } from "react-native";
+import { Platform, Text, TextInput } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -22,11 +22,12 @@ import {
 import { PAGE_TITLES, ROUTE_PATHS } from "@/constants/routes";
 import { TabsLayout } from "@/layouts";
 import { formatAmount, formatPercent } from "@/utils/format";
+import { IHomeProps } from "./home.interface";
 import { homeStyles } from "./home.styles";
 import { getCategoryColor, getCategoryColorIndex } from "./home.utils";
 import useHome from "./use-home";
 
-export default function Home() {
+export default function Home({ onSheetChange }: IHomeProps) {
   const { theme } = useUnistyles();
   const {
     breakdown,
@@ -48,7 +49,7 @@ export default function Home() {
     closeSheet,
     saveCategory,
     deleteCategory,
-  } = useHome();
+  } = useHome(onSheetChange);
 
   const { rows, totalPercent, remainingPercent, remainingAmount, isOver } =
     breakdown;
@@ -111,6 +112,14 @@ export default function Home() {
           icon={PieChart}
           title="No categories yet"
           description="Split your income by percentage, like Rent 30% or Savings 20%."
+          action={
+            Platform.OS === "android"
+              ? {
+                  label: "Have a backup? Restore it",
+                  onPress: () => router.push(ROUTE_PATHS.BACKUP),
+                }
+              : undefined
+          }
         />
       ) : null}
 

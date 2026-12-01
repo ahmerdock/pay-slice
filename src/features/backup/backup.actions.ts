@@ -3,6 +3,7 @@ import {
   signInToGoogle,
   signOutOfGoogle,
 } from "@/lib/google-drive/google-auth";
+import { stopPrompt } from "@/features/backup-prompt/backup-prompt.storage";
 import { successHaptic } from "@/utils/haptics";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
 import type { BackupTask } from "./backup.interface";
@@ -67,6 +68,10 @@ const rememberBackup = (lastSavedAt: string | null) => {
   if (state) {
     setBackupState({ ...state, lastSavedAt });
   }
+
+  if (lastSavedAt) {
+    stopPrompt();
+  }
 };
 
 const run = async (name: BackupTask, work: () => Promise<void>) => {
@@ -101,6 +106,13 @@ export const connect = () =>
       const remote = await fetchBackup();
 
       setBackupState({ email, lastSavedAt: null });
+
+      // The prompt would say nothing is saved, and steer the user into
+      // replacing the backup they came back for.
+      if (remote && remote.result.status !== "invalid") {
+        stopPrompt();
+      }
+
       successHaptic();
 
       if (remote?.result.status === "ok") {

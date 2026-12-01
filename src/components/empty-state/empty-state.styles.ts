@@ -25,4 +25,13 @@ export const emptyStateStyles = StyleSheet.create((theme) => ({
     fontFamily: theme.typography.body.regular,
     color: theme.colors.textSecondary,
   },
+  action: {
+    marginTop: theme.gap(1),
+    paddingVertical: theme.gap(1),
+  },
+  actionText: {
+    fontSize: 14,
+    fontFamily: theme.typography.body.bold,
+    color: theme.colors.primary,
+  },
 }));

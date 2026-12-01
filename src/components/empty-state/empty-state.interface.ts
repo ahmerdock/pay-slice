@@ -4,4 +4,5 @@ export interface IEmptyStateProps {
   icon: IAppIcon;
   title: string;
   description: string;
+  action?: { label: string; onPress: () => void };
 }

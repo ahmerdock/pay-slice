@@ -1,7 +1,17 @@
 import { Alert, AppState } from "react-native";
-import { signOutOfGoogle } from "@/lib/google-drive/google-auth";
+import { stopPrompt } from "@/features/backup-prompt/backup-prompt.storage";
+import {
+  signInToGoogle,
+  signOutOfGoogle,
+} from "@/lib/google-drive/google-auth";
 import { showError, showInfo } from "@/utils/toast";
-import { backUp, deleteBackup, disconnect, restore } from "./backup.actions";
+import {
+  backUp,
+  connect,
+  deleteBackup,
+  disconnect,
+  restore,
+} from "./backup.actions";
 import type { IBackup } from "./backup.interface";
 import { fetchBackup, removeBackups, uploadBackup } from "./backup.service";
 import { applyBackup, createLocalBackup } from "./backup.storage";
@@ -15,6 +25,9 @@ import {
 jest.mock("@/lib/google-drive/google-auth", () => ({
   signInToGoogle: jest.fn(),
   signOutOfGoogle: jest.fn(),
+}));
+jest.mock("@/features/backup-prompt/backup-prompt.storage", () => ({
+  stopPrompt: jest.fn(),
 }));
 jest.mock("@/utils/haptics", () => ({ successHaptic: jest.fn() }));
 jest.mock("@/utils/toast", () => ({
@@ -225,5 +238,43 @@ describe("deleteBackup and disconnect", () => {
 
     expect(getBackupState()).toBeNull();
     expect(showInfo).toHaveBeenCalledWith("Google Drive disconnected");
+  });
+});
+
+describe("the backup prompt", () => {
+  it("stops for good after a backup or a restore", async () => {
+    fetchMock.mockResolvedValue(remote(OLD));
+    await backUp();
+    expect(stopPrompt).toHaveBeenCalledTimes(1);
+
+    answer(1);
+    await restore();
+    expect(stopPrompt).toHaveBeenCalledTimes(2);
+  });
+
+  it("is not stopped by a failure, a cancel or a deletion", async () => {
+    fetchMock.mockRejectedValueOnce({ status: 0 });
+    await backUp();
+
+    fetchMock.mockResolvedValue(remote(NEW));
+    answer(0);
+    await restore();
+
+    answer(1);
+    await deleteBackup();
+
+    expect(stopPrompt).not.toHaveBeenCalled();
+  });
+
+  it("stops when connecting finds a backup", async () => {
+    jest.mocked(signInToGoogle).mockResolvedValue("a@b.c");
+    fetchMock.mockResolvedValue(remote(OLD));
+    await connect();
+    expect(stopPrompt).toHaveBeenCalledTimes(1);
+    expect(getBackupState()?.lastSavedAt).toBeNull();
+
+    fetchMock.mockResolvedValue(null);
+    await connect();
+    expect(stopPrompt).toHaveBeenCalledTimes(1);
   });
 });

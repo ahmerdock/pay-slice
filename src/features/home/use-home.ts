@@ -22,7 +22,7 @@ const saveBudget = (budget: IBudget) => {
   mmkvStorage.set(BUDGET_STORAGE_KEY, JSON.stringify(budget));
 };
 
-export default function useHome() {
+export default function useHome(onSheetChange?: (visible: boolean) => void) {
   const [budget, setBudget] = useState<IBudget>(() =>
     parseStoredBudget(mmkvStorage.getString(BUDGET_STORAGE_KEY)),
   );
@@ -64,6 +64,7 @@ export default function useHome() {
     setEditingId(id);
     setSheetKey((key) => key + 1);
     setIsSheetVisible(true);
+    onSheetChange?.(true);
   };
 
   const addCategory = () => {
@@ -77,7 +78,10 @@ export default function useHome() {
     openSheet(null);
   };
 
-  const closeSheet = () => setIsSheetVisible(false);
+  const closeSheet = () => {
+    setIsSheetVisible(false);
+    onSheetChange?.(false);
+  };
 
   const saveCategory = (label: string, percent: number, isSavings: boolean) => {
     if (!isSheetVisible) {

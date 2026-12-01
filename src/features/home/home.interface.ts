@@ -11,6 +11,10 @@ export interface IBudget {
   categories: ICategory[];
 }
 
+export interface IHomeProps {
+  onSheetChange?: (visible: boolean) => void;
+}
+
 interface IBreakdownRow extends ICategory {
   amount: number;
 }

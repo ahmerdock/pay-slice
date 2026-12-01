@@ -95,7 +95,8 @@ Create only the files a feature needs. Examples:
 - `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves to MMKV inside its handlers, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
 - `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
 - `history/`: the read-only Past months page. `history.utils.ts` has the pure rules (`getMonthKey`, `createSnapshot`, `rollOver`, `parseStoredHistory`, `toMonthCardRows`, with `history.utils.test.ts`), `history.storage.ts` reads and writes MMKV and runs `runMonthRollover`, `use-history.ts` holds which month is open, plus `history.data.ts` and `history.interface.ts`. It imports the budget types and maths from `features/home`; `home` never imports from `history`.
-- `backup/`: the optional Google Drive backup page. `backup.utils.ts` has the pure rules (`createBackup`, `parseBackup`, `getErrorMessage`, with `backup.utils.test.ts`), `backup.storage.ts` reads and replaces the MMKV data, `backup.service.ts` finds, uploads and deletes the Drive file, and `backup.store.ts` keeps the connection and the running task outside React so they survive leaving the page, and `backup.actions.ts` holds the flows and their confirmations, and `use-backup.ts` gives the page its state and actions. `home` and `history` never import from it.
+- `backup/`: the optional Google Drive backup page. `backup.utils.ts` has the pure rules (`createBackup`, `parseBackup`, `getErrorMessage`, with `backup.utils.test.ts`), `backup.storage.ts` reads and replaces the MMKV data, `backup.service.ts` finds, uploads and deletes the Drive file, and `backup.store.ts` keeps the connection and the running task outside React so they survive leaving the page, and `backup.actions.ts` holds the flows and their confirmations, and `use-backup.ts` gives the page its state and actions. `home` and `history` never import from it. It calls `stopPrompt` from `backup-prompt` after a backup or restore.
+- `backup-prompt/`: the popup that suggests a backup. `backup-prompt.utils.ts` decides when it shows (`decidePrompt`, with `backup-prompt.utils.test.ts`), `backup-prompt.storage.ts` keeps the counter in MMKV, `backup-prompt.launch.ts` runs it once per launch (with `backup-prompt.launch.test.ts`), `use-backup-prompt.ts` connects it to the screen, and the wording is in `backup-prompt.data.ts`.
 - `support/`: `index.tsx`, `use-support.ts` (store connection, purchases and the success and error toasts), `support.data.ts` (tip tiers), `support.interface.ts`, `support.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `support.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
 
 ### `components/` (reusable UI)
@@ -119,6 +120,8 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 - `month-card/`: one past month on the Past months page: month, income, saved amount, a compact allocation bar, and a category breakdown that opens on tap.
 - `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `allocation-bar/` has a `compact` mode (thinner, no caption) used inside month cards; `card/` has a `stacked` mode for top-to-bottom content. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing, and has a "Counts as savings" switch; `use-category-sheet.ts` holds its form state, the 100% limit message and the ref that moves focus from the label field to the percentage field.
 - `app-toast/`: the themed toast host (`AppToast`, mounted once in `RootLayout`), a card on the theme's colours with a coloured left stripe per type (`app-toast.utils.ts`: success uses `primary`, error `danger`, info `warning`). Messages are still sent through `utils/toast.ts`.
+- `prompt-sheet/`: a bottom-sheet `Modal` with a title, text, an action, "Not now" and an optional "Don't ask again". Presentational.
+- `empty-state/` takes an optional `action`, a link under its description.
 - `update-banner/`: the "Update ready" card shown at the top of the screen. It is presentational (props: `visible`, `onRestart`, `onDismiss`), mounted once in `RootLayout`, and its wrapper uses `pointerEvents="box-none"` so only the card captures touches. It is not a `Modal`.
 - Components never import from `features/`.
 
@@ -157,7 +160,7 @@ Small helpers shared by features and components. The number helpers are pure; `h
 
 ### Hard-coded colours (intentional)
 
-Theme colours come from the theme everywhere except two places: the dimmed backdrop behind the category sheet in `category-sheet.styles.ts` (`rgba(0, 0, 0, 0.5)`, the same on both themes), and the default `color` of the GitHub and LinkedIn icons (`#000000`, a fallback prop value).
+Theme colours come from the theme everywhere except two kinds of place: the dimmed backdrop behind the category and prompt sheets in `category-sheet.styles.ts` and `prompt-sheet.styles.ts` (`rgba(0, 0, 0, 0.5)`, the same on both themes), and the default `color` of the GitHub and LinkedIn icons (`#000000`, a fallback prop value).
 
 ## Android manifest hardening
 
@@ -224,6 +227,15 @@ The tab is called Budget (`PAGE_TITLES.HOME`), and its code lives in `features/h
 - Disconnect signs out and leaves the backup in Drive. Access is never revoked, because that could make Google delete the hidden folder.
 - To change the backup's shape, raise `BACKUP_VERSION` and keep reading the older versions.
 
+## Backup prompt behaviour
+
+- Android only, on the Budget tab, about a second after a fresh launch. Coming back from the background is not a launch.
+- Shown on the first launch with something worth saving, then every 10 launches, three times in all. The second and third have "Don't ask again". It counts as shown when it appears.
+- Never shown once a backup exists, and stopped for good by the first backup or restore, even if the user disconnects or deletes it later. Connecting to a Drive that already has a backup stops it too.
+- Leaving the tab or the app before it appears ends that launch without it. Skipped, without losing its turn, when an update is pending or the category sheet or keyboard is open.
+- The counter (`pay_slice_backup_prompt`) stays on the phone and is not linked to `expo-insights`.
+- The empty Budget screen links to the Backup page ("Have a backup? Restore it"), for people on a new phone, who never see the prompt.
+
 ## Tests
 
-Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the sheet limit (`category-sheet.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`), the backup rules (`backup.utils.test.ts`), the backup flows, storage and startup guard (`backup.actions.test.ts`, `backup.storage.test.ts`, `backup.store.test.ts`), the Drive client, sign-in and helpers (`google-drive.test.ts`, `google-auth.test.ts`, `google-drive.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet component are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.
+Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the sheet limit (`category-sheet.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`), the backup rules (`backup.utils.test.ts`), the backup prompt (`backup-prompt.utils.test.ts`, `backup-prompt.launch.test.ts`, `backup-prompt.storage.test.ts`), the backup flows, storage and startup guard (`backup.actions.test.ts`, `backup.storage.test.ts`, `backup.store.test.ts`), the Drive client, sign-in and helpers (`google-drive.test.ts`, `google-auth.test.ts`, `google-drive.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet component are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.
