@@ -10,9 +10,10 @@ Enter a monthly income, add categories with a percentage, and see how much of th
 - Past months are saved to a history when a new month starts.
 - Light, dark or system theme, saved between launches.
 - A Support tab with one-time tips, and Settings with feedback, rating, sharing and contact links.
+- Optional backup of the budget and past months to the user's own Google Drive (Android only).
 - A non-blocking banner when an over-the-air update is ready.
 
-Categories, income and history are saved on the device only. Nothing is sent anywhere.
+Categories, income and history are saved on the device. They leave it only if the user connects Google Drive under Settings > Backup and taps Back up now, and then they go straight to that user's own Drive. There is no server, and the developer never receives them.
 
 ## Requirements
 
@@ -61,4 +62,5 @@ Bump `version` in `app.json` whenever a change touches native code or adds a nat
 ## Notes
 
 - **Tips:** purchases need three one-time products (`tip_coffee`, `tip_lunch`, `tip_feature`) set up in Google Play Console for the package `com.ahmerdock.payslice`, and a build installed from a Play test track. Without them the tip cards stay disabled, which is expected on a local build. They live on the Support tab.
+- **Google Drive backup:** sign-in works only for builds whose signing SHA-1 has an Android OAuth client in the Google Cloud project (debug, EAS and Play signing keys each need one). No client secret is used.
 - See [docs/structure.md](docs/structure.md) for the project layout and patterns. The stack is Expo SDK 58, Expo Router, Unistyles and MMKV.

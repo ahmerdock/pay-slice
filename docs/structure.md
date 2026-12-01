@@ -16,6 +16,7 @@ Pay Slice is an Expo (SDK 58) React Native expense manager, built for Android fi
 | In-app purchases    | `expo-iap` (one-time tips on the Support tab)                                                                     |
 | Toasts              | `react-native-toast-message`                                                                                      |
 | Over-the-air update | `expo-updates` (EAS Update), with a banner when a downloaded update is waiting                                    |
+| Backup              | Optional and manual, to the user's own Google Drive (`react-native-nitro-google-signin` and the Drive REST API)    |
 | Gestures            | `react-native-gesture-handler`                                                                                    |
 | Animation           | `react-native-reanimated` (tab pill, switch, category row layout transitions)                                     |
 | Clipboard           | `expo-clipboard` (copies the feedback email when no mail app exists)                                              |
@@ -53,7 +54,7 @@ src/
 ├── features/       One folder per screen: the screen's UI, logic, data
 ├── layouts/        RootLayout (app shell), TabsLayout (tab pages) and DetailLayout (pushed pages with a back button)
 ├── components/     Reusable UI components, plus a barrel (index.ts)
-├── lib/            Non-UI app logic that is not a screen (app-update)
+├── lib/            Non-UI app logic that is not a screen (app-update, google-drive, restore-signal)
 ├── assets/icon/    Our own SVG icon components (GitHub, LinkedIn)
 ├── constants/      Route names, page titles, layout numbers and the tab bar style (`getTabBarStyle`)
 ├── utils/          Small shared helpers (number formatting and input cleaning, haptics, toasts)
@@ -68,6 +69,7 @@ Every file here is a route. Keep them thin: a route file only renders the matchi
 app/
 ├── _layout.tsx          Theme import, then renders layouts/root (RootLayout); re-exports expo-router's `ErrorBoundary` so a render error shows a retry screen instead of crashing
 ├── history.tsx          Past months page (pushed from the Budget tab, no tab bar) -> features/history
+├── backup.tsx           Google Drive backup page (pushed from Settings, Android only) -> features/backup
 └── (tabs)/
     ├── _layout.tsx      `TabsNavigator`: tabs navigator using the custom tab bar
     ├── index.tsx        Budget tab      -> features/home (income and category split)
@@ -93,6 +95,7 @@ Create only the files a feature needs. Examples:
 - `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves to MMKV inside its handlers, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
 - `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
 - `history/`: the read-only Past months page. `history.utils.ts` has the pure rules (`getMonthKey`, `createSnapshot`, `rollOver`, `parseStoredHistory`, `toMonthCardRows`, with `history.utils.test.ts`), `history.storage.ts` reads and writes MMKV and runs `runMonthRollover`, `use-history.ts` holds which month is open, plus `history.data.ts` and `history.interface.ts`. It imports the budget types and maths from `features/home`; `home` never imports from `history`.
+- `backup/`: the optional Google Drive backup page. `backup.utils.ts` has the pure rules (`createBackup`, `parseBackup`, `getErrorMessage`, with `backup.utils.test.ts`), `backup.storage.ts` reads and replaces the MMKV data, `backup.service.ts` finds, uploads and deletes the Drive file, and `use-backup.ts` holds the flow and its confirmations. `home` and `history` never import from it.
 - `support/`: `index.tsx`, `use-support.ts` (store connection, purchases and the success and error toasts), `support.data.ts` (tip tiers), `support.interface.ts`, `support.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `support.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
 
 ### `components/` (reusable UI)
@@ -137,6 +140,12 @@ Lucide 1.x no longer includes brand logos, so `github.tsx` and `linkedin.tsx` ar
 
 Non-UI logic that is not a screen. `use-app-update.ts` reads `useUpdates` from `expo-updates` and returns whether the banner is visible plus the Restart and Dismiss handlers; `app-update.utils.ts` has the pure visibility rule (`shouldShowUpdateBanner`, with `app-update.utils.test.ts`, kept free of `expo-updates` so Jest never loads the native module); `app-update.storage.ts` keeps the last dismissed update id in MMKV; plus `app-update.data.ts` and `app-update.interface.ts`. It runs no check of its own (see "App updates" below). `RootLayout` calls the hook and passes the result to `UpdateBanner`.
 
+### `lib/google-drive/` and `lib/restore-signal/`
+
+`google-drive.ts` is a small Drive REST client (find, save, read, delete) limited to the app's hidden folder, and `google-auth.ts` signs in and provides the access token. `google-auth.ios.ts` is a stub: the library is excluded from iOS builds in `package.json` (`expo.autolinking`), so its config plugin, which fails without iOS or Firebase settings, must not be added to `app.json`. The web client ID is an identifier, not a secret.
+
+`restore-signal/` tells the Budget tab that its saved data was replaced, so it remounts and reads it again.
+
 ### `utils/`
 
 Small helpers shared by features and components. The number helpers are pure; `haptics.ts` and `toast.ts` wrap a device or UI call.
@@ -152,7 +161,7 @@ Theme colours come from the theme everywhere except two places: the dimmed backd
 
 ## Android manifest hardening
 
-`app.json` sets `android.allowBackup` to `false`, so Google Drive auto-backup never copies the app's storage (the saved budget and theme). It also lists `blockedPermissions` for `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` and `SYSTEM_ALERT_WINDOW`, which the Expo template adds but this app never uses. `VIBRATE` is allowed, for tap feedback. These take effect on the next native build.
+`app.json` sets `android.allowBackup` to `false`, so Android's automatic backup never copies the app's storage (the saved budget and theme). The optional Google Drive backup is separate and runs only when the user asks. It also lists `blockedPermissions` for `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` and `SYSTEM_ALERT_WINDOW`, which the Expo template adds but this app never uses. `VIBRATE` is allowed, for tap feedback. These take effect on the next native build.
 
 ## App icon and splash
 
@@ -205,6 +214,16 @@ The tab is called Budget (`PAGE_TITLES.HOME`), and its code lives in `features/h
 - "Saved" is the amount of the category marked "Counts as savings" (an `isSavings` flag on the category). Only one category can have it: turning it on for one turns it off on the rest. A month with no such category shows no saved figure.
 - The "Past months" row at the bottom of the Budget tab opens the history page. Tapping a month opens its breakdown; one month is open at a time. Past months cannot be edited, and there is no export or clear button yet.
 
+## Backup behaviour
+
+- Optional and manual. Nothing asks the user to sign in unless they open Settings > Backup and tap Connect.
+- One JSON file (`version`, `savedAt`, `budget`, `history`) in the hidden `appDataFolder`, with the `drive.appdata` scope only. No server is involved. Theme and tips are not included.
+- The phone counts as connected only after reading Drive works. It remembers the email and the backup it last made or restored (`pay_slice_backup`).
+- Backing up with no data is refused. If Drive holds a backup this phone did not make or restore last, it asks before replacing it, and it never replaces one from a newer app version.
+- Restore checks the whole file first. `parseBackup` accepts it only if the stored-data parsers drop and change nothing, so a damaged file is rejected instead of wiping data. It then asks, replaces budget and history together, runs the month rollover and remounts the Budget tab.
+- Disconnect signs out and leaves the backup in Drive. Access is never revoked, because that could make Google delete the hidden folder.
+- To change the backup's shape, raise `BACKUP_VERSION` and keep reading the older versions.
+
 ## Tests
 
-Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.
+Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`), the backup rules (`backup.utils.test.ts`), the Drive helpers (`google-drive.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.

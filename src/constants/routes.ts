@@ -4,6 +4,7 @@ export const ROUTE_NAMES = {
   SUPPORT: "support",
   SETTINGS: "settings",
   HISTORY: "history",
+  BACKUP: "backup",
 } as const satisfies Record<string, string>;
 
 export const PAGE_TITLES = {
@@ -11,8 +12,10 @@ export const PAGE_TITLES = {
   SUPPORT: "Support",
   SETTINGS: "Settings",
   HISTORY: "Past months",
+  BACKUP: "Backup",
 };
 
 export const ROUTE_PATHS = {
   HISTORY: "/history",
+  BACKUP: "/backup",
 } as const;

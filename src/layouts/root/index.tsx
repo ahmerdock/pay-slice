@@ -35,6 +35,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name={ROUTE_NAMES.TABS} />
           <Stack.Screen name={ROUTE_NAMES.HISTORY} />
+          <Stack.Screen name={ROUTE_NAMES.BACKUP} />
         </Stack>
         <UpdateBanner {...update} />
         <AppToast />

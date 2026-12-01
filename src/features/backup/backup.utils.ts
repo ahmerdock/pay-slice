@@ -1,0 +1,162 @@
+import type { IBudget } from "@/features/home/home.interface";
+import { parseStoredBudget } from "@/features/home/home.utils";
+import type { IHistory } from "@/features/history/history.interface";
+import { parseStoredHistory } from "@/features/history/history.utils";
+import { BACKUP_VERSION } from "./backup.data";
+import type {
+  BackupParseResult,
+  IBackup,
+  IBackupState,
+} from "./backup.interface";
+
+const INVALID: BackupParseResult = { status: "invalid" };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isDate = (value: unknown): value is string =>
+  typeof value === "string" && Number.isFinite(Date.parse(value));
+
+const hasDuplicates = (values: string[]) =>
+  new Set(values).size !== values.length;
+
+export const createBackup = (
+  budget: IBudget,
+  history: IHistory,
+  now: Date,
+): IBackup => ({
+  version: BACKUP_VERSION,
+  savedAt: now.toISOString(),
+  budget,
+  history,
+});
+
+export const isEmptyData = (budget: IBudget, history: IHistory) =>
+  budget.income === "" &&
+  budget.categories.length === 0 &&
+  history.months.length === 0;
+
+// The stored-data parsers drop whatever they do not recognise, which is right
+// at startup but would lose data here. A backup is accepted only when they
+// drop and change nothing.
+export const parseBackup = (raw: string): BackupParseResult => {
+  let data: unknown;
+
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return INVALID;
+  }
+
+  if (!isRecord(data) || !Number.isInteger(data.version)) {
+    return INVALID;
+  }
+
+  if ((data.version as number) > BACKUP_VERSION) {
+    return { status: "newer" };
+  }
+
+  const { savedAt, budget: rawBudget, history: rawHistory } = data;
+
+  if (
+    data.version !== BACKUP_VERSION ||
+    !isDate(savedAt) ||
+    !isRecord(rawBudget) ||
+    !Array.isArray(rawBudget.categories) ||
+    !isRecord(rawHistory) ||
+    !Array.isArray(rawHistory.months)
+  ) {
+    return INVALID;
+  }
+
+  const budget = parseStoredBudget(JSON.stringify(rawBudget));
+  const history = parseStoredHistory(JSON.stringify(rawHistory));
+
+  if (
+    budget.income !== rawBudget.income ||
+    budget.categories.length !== rawBudget.categories.length ||
+    hasDuplicates(budget.categories.map((category) => category.id)) ||
+    history.lastMonth !== rawHistory.lastMonth ||
+    history.months.length !== rawHistory.months.length ||
+    hasDuplicates(history.months.map((entry) => entry.month))
+  ) {
+    return INVALID;
+  }
+
+  return {
+    status: "ok",
+    backup: { version: BACKUP_VERSION, savedAt, budget, history },
+  };
+};
+
+export const parseBackupState = (
+  raw: string | undefined,
+): IBackupState | null => {
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const data: unknown = JSON.parse(raw);
+
+    if (!isRecord(data) || typeof data.email !== "string") {
+      return null;
+    }
+
+    return {
+      email: data.email,
+      lastSavedAt: isDate(data.lastSavedAt) ? data.lastSavedAt : null,
+    };
+  } catch {
+    return null;
+  }
+};
+
+export const formatSavedAt = (savedAt: string) =>
+  new Date(savedAt).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+// The message to show for a failure, or null when the user cancelled.
+export const getErrorMessage = (error: unknown): string | null => {
+  const { status, code, message } = isRecord(error)
+    ? error
+    : { status: undefined, code: undefined, message: undefined };
+
+  if (code === "SIGN_IN_CANCELLED") {
+    return null;
+  }
+
+  if (code === "PLAY_SERVICES_NOT_AVAILABLE") {
+    return "Google Play services is missing or out of date";
+  }
+
+  if (code === "SIGN_IN_REQUIRED" || status === 401) {
+    return "Please disconnect, then connect again";
+  }
+
+  if (status === 0) {
+    return "No connection. Please try again";
+  }
+
+  if (status === 403) {
+    const text = String(message);
+
+    if (text.includes("storageQuotaExceeded")) {
+      return "Your Google Drive is full";
+    }
+
+    if (/rateLimit/i.test(text)) {
+      return "Google Drive is busy. Try again later";
+    }
+
+    return "Drive access wasn't allowed";
+  }
+
+  if (status === 429 || (typeof status === "number" && status >= 500)) {
+    return "Google Drive is busy. Try again later";
+  }
+
+  return "Something went wrong. Please try again";
+};
