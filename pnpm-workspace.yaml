@@ -3,6 +3,7 @@ overrides:
   uuid@<11.1.1: '11.1.1'
   node-forge@<1.4.3: '1.4.3'
   decode-uri-component@<0.5.1: '0.5.1'
+  cross-spawn@>=7.0.0 <7.1.0: '7.1.2'
 allowBuilds:
   unrs-resolver: true
   # ships prebuilt binaries; its source-build script is not needed
