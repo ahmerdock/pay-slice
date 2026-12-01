@@ -19,7 +19,7 @@ Pay Slice is an Expo (SDK 58) React Native expense manager, built for Android fi
 | Gestures            | `react-native-gesture-handler`                                                                                    |
 | Animation           | `react-native-reanimated` (tab pill, switch, category row layout transitions)                                     |
 | Clipboard           | `expo-clipboard` (copies the feedback email when no mail app exists)                                              |
-| Haptics             | `expo-haptics` through `utils/haptics.ts` (Android uses `performAndroidHapticsAsync`, so `VIBRATE` stays blocked) |
+| Haptics             | `expo-haptics` through `utils/haptics.ts` (taps use `impactAsync`, which needs `VIBRATE` on Android)              |
 | Tests               | Jest with the `jest-expo` preset                                                                                  |
 
 Native modules (MMKV, Unistyles, `expo-iap`) mean the app needs a development build. It does not run in Expo Go: `npx expo run:android`.
@@ -141,7 +141,7 @@ Non-UI logic that is not a screen. `use-app-update.ts` reads `useUpdates` from `
 
 Small helpers shared by features and components. The number helpers are pure; `haptics.ts` and `toast.ts` wrap a device or UI call.
 
-- `haptics.ts`: `tapHaptic`, `successHaptic`, `warningHaptic`; errors are swallowed.
+- `haptics.ts`: `tapHaptic`, `successHaptic`, `warningHaptic`. Taps use `impactAsync`, which works when the phone's touch feedback setting is off; on Android, success and warning use `performAndroidHapticsAsync`. Errors are swallowed.
 - `toast.ts`: `showError`, `showSuccess`, `showInfo`. Each shows a toast and also announces it to screen readers, so any new message should go through it rather than calling `Toast.show` directly.
 - `format.ts`: `formatAmount` (thousands separators, up to 2 decimals, no currency symbol) and `formatPercent`.
 - `number-input.ts`: `sanitizeDecimalInput`, which cleans a typed number (digits and one decimal point, a comma counts as the point, at most 2 decimals), and `parsePositiveNumber`, which returns the number or 0 for empty, invalid or non-positive text.
@@ -152,7 +152,7 @@ Theme colours come from the theme everywhere except two places: the dimmed backd
 
 ## Android manifest hardening
 
-`app.json` sets `android.allowBackup` to `false`, so Google Drive auto-backup never copies the app's storage (the saved budget and theme). It also lists `blockedPermissions` for `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW` and `VIBRATE`, which the Expo template adds but this app never uses. These take effect on the next native build.
+`app.json` sets `android.allowBackup` to `false`, so Google Drive auto-backup never copies the app's storage (the saved budget and theme). It also lists `blockedPermissions` for `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` and `SYSTEM_ALERT_WINDOW`, which the Expo template adds but this app never uses. `VIBRATE` is allowed, for tap feedback. These take effect on the next native build.
 
 ## App icon and splash
 
