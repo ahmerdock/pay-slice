@@ -4,7 +4,7 @@ import { useUnistyles } from "react-native-unistyles";
 import { ICustomTabBarProps } from "./custom-tab-bar.interface";
 
 export default function useCustomTabBar(props: ICustomTabBarProps) {
-  const { state, navigation } = props;
+  const { state, emitter, navigateToTab } = props;
 
   const { theme } = useUnistyles();
   const [tabBarWidth, setTabBarWidth] = useState(0);
@@ -37,15 +37,15 @@ export default function useCustomTabBar(props: ICustomTabBarProps) {
 
   const pillStyle = { transform: [{ translateX: pillX }] };
 
-  const getOnPress = (routeKey: string, routeName: string) => () => {
+  const getOnPress = (routeKey: string) => () => {
     const isFocused = state.routes[state.index].key === routeKey;
-    const event = navigation.emit({
+    const event = emitter.emit({
       type: "tabPress",
       target: routeKey,
       canPreventDefault: true,
     });
     if (!isFocused && !event.defaultPrevented) {
-      navigation.navigate(routeName);
+      navigateToTab(routeKey);
     }
   };
 

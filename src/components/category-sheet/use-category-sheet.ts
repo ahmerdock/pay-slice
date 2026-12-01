@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { formatPercent } from "@/utils/format";
 import {
   parsePositiveNumber,
@@ -16,7 +16,7 @@ export default function useCategorySheet(props: IUseCategorySheetProps) {
     onSave,
   } = props;
 
-  const percentInputRef = useRef<TextInput>(null);
+  const percentInputRef = useRef<TextInputInstance>(null);
 
   const [label, setLabel] = useState(initialLabel);
   const [percentText, setPercentText] = useState(initialPercent);

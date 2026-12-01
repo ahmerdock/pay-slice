@@ -55,7 +55,7 @@ export default function CustomTabBar(props: ICustomTabBarProps) {
             icon={config.icon}
             label={config.label}
             isFocused={isFocused}
-            onPress={getOnPress(route.key, route.name)}
+            onPress={getOnPress(route.key)}
           />
         );
       })}

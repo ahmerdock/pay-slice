@@ -18,7 +18,7 @@ Categories, income and history are saved on the device only. Nothing is sent any
 
 | Tool | Version |
 |---|---|
-| Node.js | 20.19.4 or newer (developed on 24) |
+| Node.js | 22.13 or newer on 22, or 24.3 or newer (developed on 24) |
 | pnpm | 12 (pinned in `package.json`; the lockfile is `pnpm-lock.yaml`) |
 | Android Studio | With the Android SDK and an emulator, or a physical Android device with USB debugging on |
 
@@ -61,4 +61,4 @@ Bump `version` in `app.json` whenever a change touches native code or adds a nat
 ## Notes
 
 - **Tips:** purchases need three one-time products (`tip_coffee`, `tip_lunch`, `tip_feature`) set up in Google Play Console for the package `com.ahmerdock.payslice`, and a build installed from a Play test track. Without them the tip cards stay disabled, which is expected on a local build. They live on the Support tab.
-- See [docs/structure.md](docs/structure.md) for the project layout and patterns. The stack is Expo SDK 57, Expo Router, Unistyles and MMKV.
+- See [docs/structure.md](docs/structure.md) for the project layout and patterns. The stack is Expo SDK 58, Expo Router, Unistyles and MMKV.

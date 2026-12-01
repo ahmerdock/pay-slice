@@ -4,7 +4,7 @@ This document explains how the project is laid out and the patterns to follow wh
 
 ## Overview
 
-Pay Slice is an Expo (SDK 57) React Native expense manager, built for Android first. iOS config is kept so a later iOS release needs minimal work; web is not supported.
+Pay Slice is an Expo (SDK 58) React Native expense manager, built for Android first. iOS config is kept so a later iOS release needs minimal work; web is not supported.
 
 | Concern             | Choice                                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
