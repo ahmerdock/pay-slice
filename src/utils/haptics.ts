@@ -11,8 +11,11 @@ const fire = (android: Haptics.AndroidHaptics, ios: () => Promise<void>) => {
   task.catch(() => undefined);
 };
 
-export const tapHaptic = () =>
-  fire(Haptics.AndroidHaptics.Context_Click, () => Haptics.selectionAsync());
+// A tap uses impactAsync on both platforms: performAndroidHapticsAsync stays
+// silent when the phone's touch feedback setting is off.
+export const tapHaptic = () => {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+};
 
 export const successHaptic = () =>
   fire(Haptics.AndroidHaptics.Confirm, () =>

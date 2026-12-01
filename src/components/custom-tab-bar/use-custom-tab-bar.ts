@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Animated, LayoutChangeEvent } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
+import { tapHaptic } from "@/utils/haptics";
 import { ICustomTabBarProps } from "./custom-tab-bar.interface";
 
 export default function useCustomTabBar(props: ICustomTabBarProps) {
@@ -45,6 +46,7 @@ export default function useCustomTabBar(props: ICustomTabBarProps) {
       canPreventDefault: true,
     });
     if (!isFocused && !event.defaultPrevented) {
+      tapHaptic();
       navigateToTab(routeKey);
     }
   };
