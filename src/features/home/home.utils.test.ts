@@ -125,14 +125,29 @@ describe("parseStoredBudget", () => {
       income: "",
       categories: [
         { id: "1", label: "x".repeat(41), percent: 10 },
-        { id: "2", label: "Too much", percent: 101 },
-        { id: "3", label: "Edge", percent: 100 },
+        { id: "2", label: "Zero", percent: 0 },
+        { id: "3", label: "Negative", percent: -5 },
+        { id: "4", label: "Edge", percent: 100 },
       ],
     });
 
     expect(parseStoredBudget(stored).categories).toEqual([
-      { id: "3", label: "Edge", percent: 100 },
+      { id: "4", label: "Edge", percent: 100 },
     ]);
+  });
+
+  it("keeps a single category over 100% and still counts it as over", () => {
+    const categories = [{ id: "1", label: "Rent", percent: 150 }];
+    const stored = JSON.stringify({ income: "1000", categories });
+
+    const budget = parseStoredBudget(stored);
+
+    expect(budget.categories).toEqual(categories);
+    expect(computeBreakdown(1000, budget.categories)).toMatchObject({
+      isOver: true,
+      remainingPercent: -50,
+      remainingAmount: -500,
+    });
   });
 });
 

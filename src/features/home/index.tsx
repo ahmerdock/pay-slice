@@ -44,6 +44,7 @@ export default function Home() {
     focusIncome,
     blurIncome,
     openSheet,
+    addCategory,
     closeSheet,
     saveCategory,
     deleteCategory,
@@ -148,7 +149,7 @@ export default function Home() {
           label="Add category"
           description="Split your income by percentage"
           icon={Plus}
-          onPress={() => openSheet(null)}
+          onPress={addCategory}
         />
       </Animated.View>
 

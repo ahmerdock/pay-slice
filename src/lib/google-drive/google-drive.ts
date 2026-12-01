@@ -7,6 +7,7 @@ import {
   buildMultipartBody,
   DriveError,
   escapeQueryValue,
+  NETWORK_STATUS,
 } from "./google-drive.utils";
 
 const BOUNDARY = "pay-slice-part-boundary";
@@ -35,7 +36,9 @@ const request = async (
     return text;
   } catch (error) {
     // Anything without an HTTP status never got an answer from Google.
-    throw error instanceof DriveError ? error : new DriveError(0, "network");
+    throw error instanceof DriveError
+      ? error
+      : new DriveError(NETWORK_STATUS, "network");
   } finally {
     clearTimeout(timer);
   }

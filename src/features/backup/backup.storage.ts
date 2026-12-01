@@ -1,31 +1,14 @@
 import { BUDGET_STORAGE_KEY } from "@/features/home/home.data";
-import { parseStoredBudget } from "@/features/home/home.utils";
 import { HISTORY_STORAGE_KEY } from "@/features/history/history.data";
-import {
-  loadHistory,
-  runMonthRollover,
-} from "@/features/history/history.storage";
+import { runMonthRollover } from "@/features/history/history.storage";
 import { signalRestore } from "@/lib/restore-signal/use-restore-count";
 import { mmkvStorage } from "@/theme/unistyles";
 import { BACKUP_STATE_STORAGE_KEY } from "./backup.data";
 import type { IBackup, IBackupState } from "./backup.interface";
-import { parseBackupState } from "./backup.utils";
+import { createBackupFromStored, parseBackupState } from "./backup.utils";
 
 export const loadBackupState = () =>
   parseBackupState(mmkvStorage.getString(BACKUP_STATE_STORAGE_KEY));
-
-export const saveBackupState = (state: IBackupState | null) => {
-  if (state) {
-    mmkvStorage.set(BACKUP_STATE_STORAGE_KEY, JSON.stringify(state));
-  } else {
-    mmkvStorage.remove(BACKUP_STATE_STORAGE_KEY);
-  }
-};
-
-export const loadLocalData = () => ({
-  budget: parseStoredBudget(mmkvStorage.getString(BUDGET_STORAGE_KEY)),
-  history: loadHistory(),
-});
 
 const write = (key: string, value: string | undefined) => {
   if (value === undefined) {
@@ -34,6 +17,17 @@ const write = (key: string, value: string | undefined) => {
     mmkvStorage.set(key, value);
   }
 };
+
+export const saveBackupState = (state: IBackupState | null) =>
+  write(BACKUP_STATE_STORAGE_KEY, state ? JSON.stringify(state) : undefined);
+
+// Null when the stored data could not be read in full.
+export const createLocalBackup = () =>
+  createBackupFromStored(
+    mmkvStorage.getString(BUDGET_STORAGE_KEY),
+    mmkvStorage.getString(HISTORY_STORAGE_KEY),
+    new Date(),
+  );
 
 // Replaces the budget and history together. If a write fails, both go back to
 // what they were.

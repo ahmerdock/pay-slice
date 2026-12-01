@@ -7,6 +7,7 @@ import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { useUnistyles } from "react-native-unistyles";
+import { guardDamagedData } from "@/features/backup/backup.store";
 import { runMonthRollover } from "@/features/history/history.storage";
 
 // A failed splash call must not become an unhandled rejection; the app still runs.
@@ -24,6 +25,7 @@ export default function useRootLayout() {
   // Saves last month to history when the app opens in a new month, including
   // when it was left running in the background across midnight.
   useEffect(() => {
+    guardDamagedData();
     runMonthRollover();
 
     const subscription = AppState.addEventListener("change", (state) => {

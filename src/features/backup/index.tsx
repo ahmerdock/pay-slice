@@ -45,6 +45,7 @@ export default function Backup() {
 
       <ActionCard
         label={state.email || "Connected"}
+        singleLineLabel
         description={
           state.lastSavedAt
             ? `Last backup: ${formatSavedAt(state.lastSavedAt)}`

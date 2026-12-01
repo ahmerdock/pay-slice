@@ -1,6 +1,10 @@
 import { GoogleOneTapSignIn } from "react-native-nitro-google-signin";
 import { DRIVE_APPDATA_SCOPE, GOOGLE_WEB_CLIENT_ID } from "./google-drive.data";
-import { DriveError } from "./google-drive.utils";
+import {
+  DriveError,
+  NoGoogleAccountError,
+  UNAUTHORIZED_STATUS,
+} from "./google-drive.utils";
 
 const configure = () =>
   GoogleOneTapSignIn.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
@@ -11,6 +15,11 @@ export const signInToGoogle = async (): Promise<string | null> => {
   await GoogleOneTapSignIn.checkPlayServices();
 
   const result = await GoogleOneTapSignIn.presentExplicitSignIn();
+
+  // Not a cancellation: the user would otherwise see nothing happen.
+  if (result.type === "noSavedCredentialFound") {
+    throw new NoGoogleAccountError();
+  }
 
   return result.type === "success" ? (result.data?.user.email ?? "") : null;
 };
@@ -23,7 +32,7 @@ const getDriveToken = async (): Promise<string> => {
   ]);
 
   if (!accessToken) {
-    throw new DriveError(401, "no token");
+    throw new DriveError(UNAUTHORIZED_STATUS, "no token");
   }
 
   return accessToken;
@@ -39,7 +48,10 @@ export const withDriveToken = async <T>(
   try {
     return await call(token);
   } catch (error) {
-    if (!(error instanceof DriveError) || error.status !== 401) {
+    if (
+      !(error instanceof DriveError) ||
+      error.status !== UNAUTHORIZED_STATUS
+    ) {
       throw error;
     }
 

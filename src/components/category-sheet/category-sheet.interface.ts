@@ -14,6 +14,7 @@ export interface ICategorySheetProps {
 
 export type IUseCategorySheetProps = Pick<
   ICategorySheetProps,
+  | "isEdit"
   | "initialLabel"
   | "initialPercent"
   | "initialIsSavings"

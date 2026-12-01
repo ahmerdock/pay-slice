@@ -16,6 +16,7 @@ export default function ActionCard(props: IActionCardProps) {
     accessibilityRole = "button",
     checked,
     highlighted,
+    singleLineLabel = false,
   } = props;
 
   const { theme } = useUnistyles();
@@ -27,7 +28,13 @@ export default function ActionCard(props: IActionCardProps) {
       </View>
 
       <View style={actionCardStyles.textWrap}>
-        <Text style={actionCardStyles.label}>{label}</Text>
+        <Text
+          numberOfLines={singleLineLabel ? 1 : undefined}
+          ellipsizeMode="tail"
+          style={actionCardStyles.label}
+        >
+          {label}
+        </Text>
         <Text style={actionCardStyles.description}>{description}</Text>
       </View>
 

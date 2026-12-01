@@ -68,8 +68,9 @@ const isCategory = (value: unknown): value is ICategory => {
     label.length <= 40 &&
     typeof percent === "number" &&
     Number.isFinite(percent) &&
+    // No upper limit: the sheet blocks going over 100%, but data saved before
+    // that rule must load in full.
     percent > 0 &&
-    percent <= 100 &&
     (isSavings === undefined || typeof isSavings === "boolean") &&
     (colorIndex === undefined ||
       (Number.isInteger(colorIndex) && (colorIndex as number) >= 0))

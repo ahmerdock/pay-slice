@@ -11,4 +11,6 @@ export interface IActionCardProps {
   checked?: boolean;
   trailing?: ReactNode;
   highlighted?: boolean;
+  // Keeps a label of unknown length, such as an email, on one line with "…".
+  singleLineLabel?: boolean;
 }

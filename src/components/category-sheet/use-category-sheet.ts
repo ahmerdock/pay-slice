@@ -1,14 +1,15 @@
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
-import { formatPercent } from "@/utils/format";
 import {
   parsePositiveNumber,
   sanitizeDecimalInput,
 } from "@/utils/number-input";
 import { IUseCategorySheetProps } from "./category-sheet.interface";
+import { getLimitMessage } from "./category-sheet.utils";
 
 export default function useCategorySheet(props: IUseCategorySheetProps) {
   const {
+    isEdit,
     initialLabel,
     initialPercent,
     initialIsSavings,
@@ -24,14 +25,13 @@ export default function useCategorySheet(props: IUseCategorySheetProps) {
 
   const percent = parsePositiveNumber(percentText);
   const trimmedLabel = label.trim();
-  const canSave = trimmedLabel.length > 0 && percent > 0;
 
-  const projectedTotal = otherPercent + percent;
-  const overBy = Math.round((projectedTotal - 100) * 100) / 100;
-  const warning =
-    overBy > 0
-      ? `Total will be ${formatPercent(projectedTotal)}, ${formatPercent(overBy)} over`
-      : null;
+  const warning = getLimitMessage({
+    percent,
+    otherPercent,
+    originalPercent: isEdit ? parsePositiveNumber(initialPercent) : 0,
+  });
+  const canSave = trimmedLabel.length > 0 && percent > 0 && warning === null;
 
   const save = () => {
     if (canSave) {

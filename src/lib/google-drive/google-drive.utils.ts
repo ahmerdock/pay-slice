@@ -1,3 +1,14 @@
+// Not an HTTP status: the request never got an answer.
+export const NETWORK_STATUS = 0;
+
+export const UNAUTHORIZED_STATUS = 401;
+
+export const NO_GOOGLE_ACCOUNT = "NO_GOOGLE_ACCOUNT";
+
+export class NoGoogleAccountError extends Error {
+  readonly code = NO_GOOGLE_ACCOUNT;
+}
+
 export class DriveError extends Error {
   readonly status: number;
 

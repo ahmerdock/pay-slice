@@ -2,6 +2,8 @@ import type { IBudget } from "@/features/home/home.interface";
 import type { IHistory } from "@/features/history/history.interface";
 import {
   createBackup,
+  createBackupFromStored,
+  getBackupPlan,
   getErrorMessage,
   isEmptyData,
   parseBackup,
@@ -119,6 +121,68 @@ describe("parseBackup", () => {
   });
 });
 
+describe("createBackupFromStored", () => {
+  const now = new Date("2026-12-01T10:00:00Z");
+  const stored = JSON.stringify;
+
+  it("backs up exactly what is stored", () => {
+    expect(
+      createBackupFromStored(stored(budget), stored(history), now),
+    ).toEqual(backup);
+  });
+
+  it("treats nothing stored as empty", () => {
+    expect(createBackupFromStored(undefined, undefined, now)).toMatchObject({
+      budget: { income: "", categories: [] },
+      history: { lastMonth: null, months: [] },
+    });
+  });
+
+  it("includes a single category over 100%", () => {
+    const over = {
+      ...budget,
+      categories: [{ id: "c", label: "Rent", percent: 150 }],
+    };
+
+    expect(
+      createBackupFromStored(stored(over), stored(history), now)?.budget,
+    ).toEqual(over);
+  });
+
+  it("refuses data it would have to leave out", () => {
+    const damaged = { id: "c", label: "Rent", percent: "x" };
+
+    expect(
+      createBackupFromStored(
+        stored({ ...budget, categories: [...budget.categories, damaged] }),
+        stored(history),
+        now,
+      ),
+    ).toBeNull();
+    expect(createBackupFromStored(stored(budget), "{", now)).toBeNull();
+    expect(createBackupFromStored("{", stored(history), now)).toBeNull();
+  });
+});
+
+describe("getBackupPlan", () => {
+  it("uploads only over nothing or this phone's own backup", () => {
+    expect(getBackupPlan(null, null)).toBe("upload");
+    expect(getBackupPlan({ status: "ok", backup }, backup.savedAt)).toBe(
+      "upload",
+    );
+  });
+
+  it("asks before replacing anything else", () => {
+    expect(getBackupPlan({ status: "ok", backup }, null)).toBe("ask");
+    expect(getBackupPlan({ status: "ok", backup }, "2020-01-01")).toBe("ask");
+    expect(getBackupPlan({ status: "invalid" }, backup.savedAt)).toBe("ask");
+  });
+
+  it("never replaces a backup from a newer version", () => {
+    expect(getBackupPlan({ status: "newer" }, null)).toBe("refuse");
+  });
+});
+
 describe("isEmptyData", () => {
   const none: IBudget = { income: "", categories: [] };
 
@@ -162,6 +226,8 @@ describe("getErrorMessage", () => {
       "Drive access wasn't allowed",
     ],
     [{ status: 503 }, "Google Drive is busy. Try again later"],
+    [{ code: "NO_GOOGLE_ACCOUNT" }, "Add a Google account to this phone first"],
+    [{ status: 429 }, "Google Drive is busy. Try again later"],
     [{ code: "SIGN_IN_REQUIRED" }, "Please disconnect, then connect again"],
     [new Error("x"), "Something went wrong. Please try again"],
     [undefined, "Something went wrong. Please try again"],

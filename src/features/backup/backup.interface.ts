@@ -14,6 +14,8 @@ export type BackupParseResult =
   | { status: "newer" }
   | { status: "invalid" };
 
+export type BackupPlan = "upload" | "ask" | "refuse";
+
 // What this phone remembers about its connection.
 export interface IBackupState {
   email: string;
@@ -22,7 +24,11 @@ export interface IBackupState {
 }
 
 export type BackupTask =
-  "connect" | "backup" | "restore" | "delete" | "disconnect";
+  | "connect"
+  | "backup"
+  | "restore"
+  | "delete"
+  | "disconnect";
 
 export interface IUseBackupReturn {
   state: IBackupState | null;
