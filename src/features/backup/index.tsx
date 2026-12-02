@@ -67,7 +67,7 @@ export default function Backup() {
       <ActionCard
         label="Restore"
         description={
-          task === "restore" ? "Restoring…" : "Replace this phone's data"
+          task === "restore" ? "Restoring…" : "Bring back your last backup"
         }
         icon={CloudDownload}
         disabled={isBusy}
