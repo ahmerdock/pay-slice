@@ -173,12 +173,9 @@ export default function useSupport(): IUseSupportReturn {
             (item) => finishTransaction({ purchase: item, isConsumable: true }),
             false,
           );
-        } catch (pendingError) {
+        } catch {
           hasFailure = true;
-          console.warn(
-            "[useSupport] Failed to consume pending purchase:",
-            pendingError,
-          );
+          showError("Couldn't finish a pending purchase. Please try again");
         }
       }
 
@@ -186,11 +183,8 @@ export default function useSupport(): IUseSupportReturn {
       if (hasFailure) {
         hasConsumedPendingRef.current = false;
       }
-    } catch (pendingError) {
-      console.warn(
-        "[useSupport] Failed to fetch pending purchases:",
-        pendingError,
-      );
+    } catch {
+      showError("Couldn't check for pending purchases");
     }
   }, [finishOnce, finishTransaction, isAvailable]);
 

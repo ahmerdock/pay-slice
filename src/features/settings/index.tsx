@@ -26,6 +26,8 @@ export default function Settings() {
   const { themeMode, appVersion, changeThemeMode, openLink, pressHelpRow } =
     useSettings();
 
+  const isAndroid = Platform.OS === "android";
+
   const chevron = (
     <AppIcon icon={ChevronRight} size={20} color={theme.colors.textSecondary} />
   );
@@ -41,9 +43,11 @@ export default function Settings() {
         onChange={changeThemeMode}
       />
 
-      <ShortHeading heading="YOUR DATA" style={settingsStyles.section} />
+      {isAndroid || PRIVACY_POLICY_URL ? (
+        <ShortHeading heading="YOUR DATA" style={settingsStyles.section} />
+      ) : null}
 
-      {Platform.OS === "android" ? (
+      {isAndroid ? (
         <ActionCard
           label="Backup"
           description="Save your data to your Google Drive"
@@ -53,14 +57,16 @@ export default function Settings() {
         />
       ) : null}
 
-      <ActionCard
-        label="Privacy policy"
-        description="How Pay Slice handles your data"
-        icon={ShieldCheck}
-        accessibilityRole="link"
-        trailing={chevron}
-        onPress={() => openLink(PRIVACY_POLICY_URL)}
-      />
+      {PRIVACY_POLICY_URL ? (
+        <ActionCard
+          label="Privacy policy"
+          description="How Pay Slice handles your data"
+          icon={ShieldCheck}
+          accessibilityRole="link"
+          trailing={chevron}
+          onPress={() => openLink(PRIVACY_POLICY_URL)}
+        />
+      ) : null}
 
       <ShortHeading heading="HELP US IMPROVE" style={settingsStyles.section} />
 
