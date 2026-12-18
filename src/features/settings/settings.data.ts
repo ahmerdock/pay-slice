@@ -11,7 +11,7 @@ export const THEME_OPTIONS = [
 ] as const;
 
 const APP_PACKAGE = "com.ahmerdock.payslice";
-export const FEEDBACK_EMAIL = "contact.ahmerdock@gmail.com";
+export const FEEDBACK_EMAIL = "contact@ahmerdock.com";
 export const FEEDBACK_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSe0dMwJ-ffCD5dWVR_1Ewh2nbogp6yOiwrN1Fly2HBmrqgD_Q/viewform";
 export const PLAY_STORE_APP_URL = `market://details?id=${APP_PACKAGE}`;
