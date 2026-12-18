@@ -1,6 +1,7 @@
 import { Platform, Text } from "react-native";
 import { router } from "expo-router";
 import Cloud from "lucide-react-native/icons/cloud";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useUnistyles } from "react-native-unistyles";
 import { TabsLayout } from "@/layouts";
@@ -11,7 +12,12 @@ import {
   ShortHeading,
 } from "@/components";
 import { PAGE_TITLES, ROUTE_PATHS } from "@/constants/routes";
-import { HELP_ROWS, ONLINE_LINKS, THEME_OPTIONS } from "./settings.data";
+import {
+  HELP_ROWS,
+  ONLINE_LINKS,
+  PRIVACY_POLICY_URL,
+  THEME_OPTIONS,
+} from "./settings.data";
 import { settingsStyles } from "./settings.styles";
 import useSettings from "./use-settings";
 
@@ -35,19 +41,26 @@ export default function Settings() {
         onChange={changeThemeMode}
       />
 
-      {Platform.OS === "android" ? (
-        <>
-          <ShortHeading heading="DATA" style={settingsStyles.section} />
+      <ShortHeading heading="YOUR DATA" style={settingsStyles.section} />
 
-          <ActionCard
-            label="Backup"
-            description="Save your data to your Google Drive"
-            icon={Cloud}
-            trailing={chevron}
-            onPress={() => router.push(ROUTE_PATHS.BACKUP)}
-          />
-        </>
+      {Platform.OS === "android" ? (
+        <ActionCard
+          label="Backup"
+          description="Save your data to your Google Drive"
+          icon={Cloud}
+          trailing={chevron}
+          onPress={() => router.push(ROUTE_PATHS.BACKUP)}
+        />
       ) : null}
+
+      <ActionCard
+        label="Privacy policy"
+        description="How Pay Slice handles your data"
+        icon={ShieldCheck}
+        accessibilityRole="link"
+        trailing={chevron}
+        onPress={() => openLink(PRIVACY_POLICY_URL)}
+      />
 
       <ShortHeading heading="HELP US IMPROVE" style={settingsStyles.section} />
 

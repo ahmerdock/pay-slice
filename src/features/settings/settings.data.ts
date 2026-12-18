@@ -16,6 +16,8 @@ export const FEEDBACK_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSe0dMwJ-ffCD5dWVR_1Ewh2nbogp6yOiwrN1Fly2HBmrqgD_Q/viewform";
 export const PLAY_STORE_APP_URL = `market://details?id=${APP_PACKAGE}`;
 export const PLAY_STORE_WEB_URL = `https://play.google.com/store/apps/details?id=${APP_PACKAGE}`;
+export const PRIVACY_POLICY_URL =
+  "https://ahmerdock.com/apps-privacy/pay-slice";
 export const SHARE_MESSAGE =
   "I use Pay Slice to split my income into budget categories. It's free and simple:";
 
