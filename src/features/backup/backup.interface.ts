@@ -24,11 +24,7 @@ export interface IBackupState {
 }
 
 export type BackupTask =
-  | "connect"
-  | "backup"
-  | "restore"
-  | "delete"
-  | "disconnect";
+  "connect" | "backup" | "restore" | "delete" | "disconnect";
 
 export interface IUseBackupReturn {
   state: IBackupState | null;

@@ -6,22 +6,22 @@ This document explains how the project is laid out and the patterns to follow wh
 
 Pay Slice is an Expo (SDK 58) React Native expense manager, built for Android first. iOS config is kept so a later iOS release needs minimal work; web is not supported.
 
-| Concern             | Choice                                                                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Navigation          | Expo Router (file-based), bottom tabs with a custom tab bar                                                       |
-| Styling and theming | `react-native-unistyles` (light and dark themes)                                                                  |
-| Persisted data      | `react-native-mmkv` (the chosen theme, the Budget screen's income and categories, and the saved past months)      |
-| Icons               | `lucide-react-native`, plus two local brand logos                                                                 |
-| Fonts               | DM Sans (400, 500 and 700) for all text, via `@expo-google-fonts`                                                 |
-| In-app purchases    | `expo-iap` (one-time tips on the Support tab)                                                                     |
-| Toasts              | `react-native-toast-message`                                                                                      |
-| Over-the-air update | `expo-updates` (EAS Update), with a banner when a downloaded update is waiting                                    |
-| Backup              | Optional and manual, to the user's own Google Drive (`react-native-nitro-google-signin` and the Drive REST API)    |
-| Gestures            | `react-native-gesture-handler`                                                                                    |
-| Animation           | `react-native-reanimated` (tab pill, switch, category row layout transitions)                                     |
-| Clipboard           | `expo-clipboard` (copies the feedback email when no mail app exists)                                              |
-| Haptics             | `expo-haptics` through `utils/haptics.ts` (taps use `impactAsync`, which needs `VIBRATE` on Android)              |
-| Tests               | Jest with the `jest-expo` preset                                                                                  |
+| Concern             | Choice                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Navigation          | Expo Router (file-based), bottom tabs with a custom tab bar                                                     |
+| Styling and theming | `react-native-unistyles` (light and dark themes)                                                                |
+| Persisted data      | `react-native-mmkv` (the chosen theme, the Budget screen's income and categories, and the saved past months)    |
+| Icons               | `lucide-react-native`, plus two local brand logos                                                               |
+| Fonts               | DM Sans (400, 500 and 700) for all text, via `@expo-google-fonts`                                               |
+| In-app purchases    | `expo-iap` (one-time tips on the Support tab)                                                                   |
+| Toasts              | `react-native-toast-message`                                                                                    |
+| Over-the-air update | `expo-updates` (EAS Update), with a banner when a downloaded update is waiting                                  |
+| Backup              | Optional and manual, to the user's own Google Drive (`react-native-nitro-google-signin` and the Drive REST API) |
+| Gestures            | `react-native-gesture-handler`                                                                                  |
+| Animation           | `react-native-reanimated` (tab pill, switch, category row layout transitions)                                   |
+| Clipboard           | `expo-clipboard` (copies the feedback email when no mail app exists)                                            |
+| Haptics             | `expo-haptics` through `utils/haptics.ts` (taps use `impactAsync`, which needs `VIBRATE` on Android)            |
+| Tests               | Jest with the `jest-expo` preset                                                                                |
 
 Native modules (MMKV, Unistyles, `expo-iap`) mean the app needs a development build. It does not run in Expo Go: `npx expo run:android`.
 

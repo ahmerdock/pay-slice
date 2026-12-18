@@ -42,8 +42,11 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "expo-dev-client": "~58.0.22",
+    "husky": "^9.1.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "lint-staged": "^17.7.0",
+    "prettier": "3.10.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -52,7 +55,11 @@
     "ios": "expo run:ios",
     "lint": "expo lint",
     "test": "jest",
-    "audit": "pnpm audit --audit-level=high"
+    "audit": "pnpm audit --audit-level=high",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "prepare": "husky"
   },
   "private": true,
   "expo": {
@@ -74,5 +81,9 @@
     "transformIgnorePatterns": [
       "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg))"
     ]
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown",
+    "*.{js,jsx,ts,tsx}": "eslint --fix --no-warn-ignored"
   }
 }

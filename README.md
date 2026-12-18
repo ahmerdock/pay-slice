@@ -17,12 +17,11 @@ Categories, income and history are saved on the device. They leave it only if th
 
 ## Requirements
 
-| Tool | Version |
-|---|---|
-| Node.js | 22.13 or newer on 22, or 24.3 or newer (developed on 24) |
-| pnpm | 12 (pinned in `package.json`; the lockfile is `pnpm-lock.yaml`) |
+| Tool           | Version                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Node.js        | 22.13 or newer on 22, or 24.3 or newer (developed on 24)                                 |
+| pnpm           | 12 (pinned in `package.json`; the lockfile is `pnpm-lock.yaml`)                          |
 | Android Studio | With the Android SDK and an emulator, or a physical Android device with USB debugging on |
-
 
 ## Run it
 

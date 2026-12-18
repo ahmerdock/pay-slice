@@ -1,0 +1,4 @@
+# Formats and lint-fixes the staged files, then typechecks the whole project,
+# since a change in one file can break another.
+pnpm exec lint-staged
+pnpm typecheck
