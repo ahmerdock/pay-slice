@@ -15,3 +15,11 @@ allowBuilds:
 auditConfig:
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+    # domutils CPU use (two): patched only in 4.1.0, a major that css-select 5
+    # does not accept. Reached through react-native-svg's CSS support, which the
+    # app does not import. Remove once react-native-svg moves to css-select 7.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+    # parse5 DoS: patched only in 8.1.1, a major that jsdom 26 does not accept.
+    # Test tooling only (jest-expo), never shipped. Remove once jest-expo moves.
+    - GHSA-wp8c-jm64-5g84
