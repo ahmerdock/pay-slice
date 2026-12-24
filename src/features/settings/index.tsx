@@ -97,8 +97,8 @@ export default function Settings() {
 
       <Text style={settingsStyles.footer}>
         {appVersion
-          ? `Pay Slice v${appVersion} · Made by Ahmer`
-          : "Made by Ahmer"}
+          ? `Pay Slice v${appVersion} · Made by A.Dock`
+          : "Made by A.Dock"}
       </Text>
     </TabsLayout>
   );
