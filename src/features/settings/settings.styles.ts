@@ -6,7 +6,7 @@ export const settingsStyles = StyleSheet.create((theme) => ({
   },
   footer: {
     textAlign: "center",
-    marginTop: theme.gap(1),
+    marginVertical: theme.gap(1),
     fontSize: 13,
     fontFamily: theme.typography.body.regular,
     color: theme.colors.textSecondary,
