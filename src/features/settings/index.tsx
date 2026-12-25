@@ -13,6 +13,7 @@ import {
 } from "./settings.data";
 import { settingsStyles } from "./settings.styles";
 import useSettings from "./use-settings";
+import { MADE_BY } from "@/constants/credits";
 
 export default function Settings() {
   const { themeMode, appVersion, changeThemeMode, openLink, pressHelpRow } =
@@ -84,9 +85,7 @@ export default function Settings() {
       ))}
 
       <Text style={settingsStyles.footer}>
-        {appVersion
-          ? `Pay Slice v${appVersion} · Made by A.Dock`
-          : "Made by A.Dock"}
+        {appVersion ? `Pay Slice v${appVersion} · ${MADE_BY}` : MADE_BY}
       </Text>
     </TabsLayout>
   );
