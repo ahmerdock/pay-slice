@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native-unistyles";
-
-const TOAST_MAX_WIDTH = 340;
+import { TOAST_MAX_WIDTH } from "./app-toast.data";
 
 export const appToastStyles = StyleSheet.create((theme) => ({
   toast: (stripeColor: string) => ({

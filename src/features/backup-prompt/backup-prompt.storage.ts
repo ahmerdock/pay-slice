@@ -1,4 +1,4 @@
-import { mmkvStorage } from "@/theme/unistyles";
+import { mmkvStorage } from "@/lib/storage/storage";
 import { PROMPT_STORAGE_KEY } from "./backup-prompt.data";
 import type { IPromptRecord } from "./backup-prompt.interface";
 import { parsePromptRecord } from "./backup-prompt.utils";

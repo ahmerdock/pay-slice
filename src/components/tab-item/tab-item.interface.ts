@@ -1,4 +1,4 @@
-import { IAppIcon } from "@/components/app-icon/app-icon.interface";
+import { IAppIcon } from "../app-icon/app-icon.interface";
 
 export interface ITabItemProps {
   icon: IAppIcon;

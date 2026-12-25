@@ -5,11 +5,16 @@ import * as Updates from "expo-updates";
 import { ROUTE_PATHS } from "@/constants/routes";
 import { tapHaptic } from "@/utils/haptics";
 import { PROMPT_COPY } from "./backup-prompt.data";
-import type { PromptVariant } from "./backup-prompt.interface";
+import type {
+  IUseBackupPromptReturn,
+  PromptVariant,
+} from "./backup-prompt.interface";
 import { watchLaunch } from "./backup-prompt.launch";
 import { stopPrompt } from "./backup-prompt.storage";
 
-export default function useBackupPrompt(isCovered: () => boolean) {
+export default function useBackupPrompt(
+  isCovered: () => boolean,
+): IUseBackupPromptReturn {
   const { isUpdatePending } = Updates.useUpdates();
 
   const [isVisible, setIsVisible] = useState(false);

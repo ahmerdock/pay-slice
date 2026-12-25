@@ -1,9 +1,4 @@
-// Not an HTTP status: the request never got an answer.
-export const NETWORK_STATUS = 0;
-
-export const UNAUTHORIZED_STATUS = 401;
-
-export const NO_GOOGLE_ACCOUNT = "NO_GOOGLE_ACCOUNT";
+import { NO_GOOGLE_ACCOUNT } from "./google-drive.data";
 
 export class NoGoogleAccountError extends Error {
   readonly code = NO_GOOGLE_ACCOUNT;

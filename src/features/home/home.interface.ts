@@ -26,3 +26,25 @@ export interface IBreakdown {
   remainingAmount: number;
   isOver: boolean;
 }
+
+export interface IUseHomeReturn {
+  breakdown: IBreakdown;
+  incomeText: string;
+  hasCategories: boolean;
+  isSheetVisible: boolean;
+  sheetKey: number;
+  isEditing: boolean;
+  sheetInitialLabel: string;
+  sheetInitialPercent: string;
+  sheetInitialIsSavings: boolean;
+  savingsElsewhere: string | null;
+  otherPercent: number;
+  changeIncome: (text: string) => void;
+  focusIncome: () => void;
+  blurIncome: () => void;
+  openSheet: (id: string | null) => void;
+  addCategory: () => void;
+  closeSheet: () => void;
+  saveCategory: (label: string, percent: number, isSavings: boolean) => void;
+  deleteCategory: () => void;
+}

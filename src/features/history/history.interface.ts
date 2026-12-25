@@ -31,3 +31,8 @@ export interface IUseHistoryReturn {
   expandedMonth: string | null;
   toggleMonth: (month: string) => void;
 }
+
+export interface IRowColors {
+  palette: readonly string[];
+  neutral: string;
+}

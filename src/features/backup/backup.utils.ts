@@ -6,7 +6,7 @@ import {
   NETWORK_STATUS,
   NO_GOOGLE_ACCOUNT,
   UNAUTHORIZED_STATUS,
-} from "@/lib/google-drive/google-drive.utils";
+} from "@/lib/google-drive/google-drive.data";
 import { BACKUP_VERSION } from "./backup.data";
 import type {
   BackupParseResult,

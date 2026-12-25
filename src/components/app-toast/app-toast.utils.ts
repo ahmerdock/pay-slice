@@ -1,10 +1,4 @@
-import type { ToastKind } from "./app-toast.interface";
-
-interface IToastStripeColors {
-  primary: string;
-  danger: string;
-  warning: string;
-}
+import type { IToastStripeColors, ToastKind } from "./app-toast.interface";
 
 export const getToastStripeColor = (
   type: ToastKind,

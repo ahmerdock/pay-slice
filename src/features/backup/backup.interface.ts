@@ -35,3 +35,14 @@ export interface IUseBackupReturn {
   deleteBackup: () => void;
   disconnect: () => void;
 }
+
+// The newest backup file in Drive, and what reading it gave.
+export interface IRemoteBackup {
+  fileId: string;
+  result: BackupParseResult;
+}
+
+export interface IBackupSnapshot {
+  state: IBackupState | null;
+  task: BackupTask | null;
+}

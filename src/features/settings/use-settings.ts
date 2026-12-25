@@ -5,13 +5,7 @@ import Constants from "expo-constants";
 import { UnistylesRuntime } from "react-native-unistyles";
 import { tapHaptic } from "@/utils/haptics";
 import { showError, showInfo } from "@/utils/toast";
-import {
-  applyThemeMode,
-  parseThemeMode,
-  THEME_STORAGE_KEY,
-  type ThemeMode,
-} from "@/theme/appearance";
-import { mmkvStorage } from "@/theme/unistyles";
+import { applyThemeMode, type ThemeMode } from "@/theme/appearance";
 import {
   FEEDBACK_EMAIL,
   FEEDBACK_FORM_URL,
@@ -20,12 +14,11 @@ import {
   SHARE_MESSAGE,
 } from "./settings.data";
 import type { HelpRowKey, IUseSettingsReturn } from "./settings.interface";
+import { loadThemeMode, saveThemeMode } from "./settings.storage";
 import { getPhoneModel } from "./settings.utils";
 
 export default function useSettings(): IUseSettingsReturn {
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() =>
-    parseThemeMode(mmkvStorage.getString(THEME_STORAGE_KEY)),
-  );
+  const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
 
   const appVersion = Constants.expoConfig?.version ?? "";
 
@@ -36,7 +29,7 @@ export default function useSettings(): IUseSettingsReturn {
 
     applyThemeMode(mode, UnistylesRuntime);
 
-    mmkvStorage.set(THEME_STORAGE_KEY, mode);
+    saveThemeMode(mode);
     setThemeMode(mode);
     tapHaptic();
   };

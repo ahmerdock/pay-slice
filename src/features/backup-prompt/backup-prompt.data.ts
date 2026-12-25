@@ -1,4 +1,4 @@
-import type { PromptVariant } from "./backup-prompt.interface";
+import type { IPromptCopy, PromptVariant } from "./backup-prompt.interface";
 
 export const PROMPT_STORAGE_KEY = "pay_slice_backup_prompt";
 
@@ -15,10 +15,7 @@ export const PROMPT_LATEST_MS = 3000;
 export const PROMPT_NOTE =
   "Optional. It's saved in your own Drive, and we never see it.";
 
-export const PROMPT_COPY: Record<
-  PromptVariant,
-  { title: string; description: string; action: string }
-> = {
+export const PROMPT_COPY: Record<PromptVariant, IPromptCopy> = {
   first: {
     title: "Keep your budget safe",
     description:

@@ -6,6 +6,13 @@ import {
 import { stopPrompt } from "@/features/backup-prompt/backup-prompt.storage";
 import { successHaptic } from "@/utils/haptics";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
+import {
+  CHANGED_MESSAGE,
+  DAMAGED_MESSAGE,
+  NEWER_MESSAGE,
+  RESUME_DELAY_MS,
+  UNREADABLE_MESSAGE,
+} from "./backup.data";
 import type { BackupTask } from "./backup.interface";
 import { fetchBackup, removeBackups, uploadBackup } from "./backup.service";
 import { applyBackup, createLocalBackup } from "./backup.storage";
@@ -21,15 +28,6 @@ import {
   getErrorMessage,
   isEmptyData,
 } from "./backup.utils";
-
-const DAMAGED = "The backup is damaged and can't be restored";
-const NEWER = "This backup needs a newer version of Pay Slice";
-
-const UNREADABLE = "Some data couldn't be read, so nothing was backed up";
-const CHANGED = "The backup just changed. Please try again";
-
-// Gives Android time to finish resuming before a dialog is shown.
-const RESUME_DELAY_MS = 300;
 
 // Android drops a dialog requested while the app is in the background, without
 // any callback, and the task would then wait forever.
@@ -134,7 +132,7 @@ export const backUp = () =>
     const before = createLocalBackup();
 
     if (!before) {
-      showError(UNREADABLE);
+      showError(UNREADABLE_MESSAGE);
       return;
     }
 
@@ -151,7 +149,7 @@ export const backUp = () =>
     );
 
     if (plan === "refuse") {
-      showError(NEWER);
+      showError(NEWER_MESSAGE);
       return;
     }
 
@@ -173,7 +171,7 @@ export const backUp = () =>
       const latest = await fetchBackup();
 
       if (JSON.stringify(latest) !== JSON.stringify(remote)) {
-        showError(CHANGED);
+        showError(CHANGED_MESSAGE);
         return;
       }
     }
@@ -182,7 +180,7 @@ export const backUp = () =>
     const backup = createLocalBackup();
 
     if (!backup || isEmptyData(backup.budget, backup.history)) {
-      showError(UNREADABLE);
+      showError(UNREADABLE_MESSAGE);
       return;
     }
 
@@ -202,7 +200,9 @@ export const restore = () =>
     }
 
     if (remote.result.status !== "ok") {
-      showError(remote.result.status === "newer" ? NEWER : DAMAGED);
+      showError(
+        remote.result.status === "newer" ? NEWER_MESSAGE : DAMAGED_MESSAGE,
+      );
       return;
     }
 

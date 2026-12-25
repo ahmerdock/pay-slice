@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Alert, Keyboard } from "react-native";
-import { mmkvStorage } from "@/theme/unistyles";
 import { formatAmount } from "@/utils/format";
 import { showInfo } from "@/utils/toast";
 import { successHaptic, warningHaptic } from "@/utils/haptics";
@@ -8,24 +7,19 @@ import {
   parsePositiveNumber,
   sanitizeDecimalInput,
 } from "@/utils/number-input";
-import { BUDGET_STORAGE_KEY } from "./home.data";
-import { IBudget } from "./home.interface";
+import type { IBudget, IUseHomeReturn } from "./home.interface";
+import { loadBudget, saveBudget } from "./home.storage";
 import {
   computeBreakdown,
   createCategoryId,
   getNextColorIndex,
   getInitialPercent,
-  parseStoredBudget,
 } from "./home.utils";
 
-const saveBudget = (budget: IBudget) => {
-  mmkvStorage.set(BUDGET_STORAGE_KEY, JSON.stringify(budget));
-};
-
-export default function useHome(onSheetChange?: (visible: boolean) => void) {
-  const [budget, setBudget] = useState<IBudget>(() =>
-    parseStoredBudget(mmkvStorage.getString(BUDGET_STORAGE_KEY)),
-  );
+export default function useHome(
+  onSheetChange?: (visible: boolean) => void,
+): IUseHomeReturn {
+  const [budget, setBudget] = useState<IBudget>(loadBudget);
   const [isIncomeFocused, setIsIncomeFocused] = useState(false);
   const [isSheetVisible, setIsSheetVisible] = useState(false);
   const [sheetKey, setSheetKey] = useState(0);

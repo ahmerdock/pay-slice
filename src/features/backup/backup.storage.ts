@@ -2,7 +2,7 @@ import { BUDGET_STORAGE_KEY } from "@/features/home/home.data";
 import { HISTORY_STORAGE_KEY } from "@/features/history/history.data";
 import { runMonthRollover } from "@/features/history/history.storage";
 import { signalRestore } from "@/lib/restore-signal/use-restore-count";
-import { mmkvStorage } from "@/theme/unistyles";
+import { mmkvStorage } from "@/lib/storage/storage";
 import { BACKUP_STATE_STORAGE_KEY } from "./backup.data";
 import type { IBackup, IBackupState } from "./backup.interface";
 import { createBackupFromStored, parseBackupState } from "./backup.utils";

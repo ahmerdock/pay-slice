@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { AccessibilityInfo, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import Animated, {
   FadeInUp,
   FadeOutUp,
@@ -17,6 +16,7 @@ import {
 } from "./update-banner.data";
 import { IUpdateBannerProps } from "./update-banner.interface";
 import { updateBannerStyles } from "./update-banner.styles";
+import useUpdateBanner from "./use-update-banner";
 
 export default function UpdateBanner(props: IUpdateBannerProps) {
   const { visible, onRestart, onDismiss } = props;
@@ -24,14 +24,7 @@ export default function UpdateBanner(props: IUpdateBannerProps) {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
 
-  // Sighted users see the card appear; screen reader users hear it, once.
-  useEffect(() => {
-    if (visible) {
-      AccessibilityInfo.announceForAccessibility(
-        `${BANNER_TITLE}. ${BANNER_DESCRIPTION}`,
-      );
-    }
-  }, [visible]);
+  useUpdateBanner(visible);
 
   return (
     <View

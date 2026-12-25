@@ -1,11 +1,7 @@
 import { PromptSheet } from "@/components";
 import { PROMPT_NOTE } from "./backup-prompt.data";
+import type { IBackupPromptProps } from "./backup-prompt.interface";
 import useBackupPrompt from "./use-backup-prompt";
-
-interface IBackupPromptProps {
-  // True while something on the screen should not be covered.
-  isCovered: () => boolean;
-}
 
 export default function BackupPrompt({ isCovered }: IBackupPromptProps) {
   const { isVisible, copy, accept, dismiss, stop } = useBackupPrompt(isCovered);

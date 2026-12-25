@@ -11,3 +11,13 @@ export const DRIVE_UPLOAD_URL =
   "https://www.googleapis.com/upload/drive/v3/files";
 
 export const DRIVE_TIMEOUT_MS = 30000;
+
+// Separates the parts of an upload.
+export const MULTIPART_BOUNDARY = "pay-slice-part-boundary";
+
+// Not an HTTP status: the request never got an answer.
+export const NETWORK_STATUS = 0;
+
+export const UNAUTHORIZED_STATUS = 401;
+
+export const NO_GOOGLE_ACCOUNT = "NO_GOOGLE_ACCOUNT";

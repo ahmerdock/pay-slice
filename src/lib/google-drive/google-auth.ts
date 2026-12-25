@@ -1,10 +1,10 @@
 import { GoogleOneTapSignIn } from "react-native-nitro-google-signin";
-import { DRIVE_APPDATA_SCOPE, GOOGLE_WEB_CLIENT_ID } from "./google-drive.data";
 import {
-  DriveError,
-  NoGoogleAccountError,
+  DRIVE_APPDATA_SCOPE,
+  GOOGLE_WEB_CLIENT_ID,
   UNAUTHORIZED_STATUS,
-} from "./google-drive.utils";
+} from "./google-drive.data";
+import { DriveError, NoGoogleAccountError } from "./google-drive.utils";
 
 const configure = () =>
   GoogleOneTapSignIn.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });

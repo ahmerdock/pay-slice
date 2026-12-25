@@ -39,7 +39,9 @@ pay-slice/
 ├── eslint.config.js      Lint config (`npx expo lint`)
 ├── pnpm-workspace.yaml   pnpm settings (allowed build scripts)
 ├── assets/               App icon, splash and adaptive icon layers
+├── plugins/              Local Expo config plugins (Gradle memory, Android splash)
 ├── docs/                 Project documentation (this folder)
+├── .github/, .husky/     Security audit workflow and the pre-commit hook
 ├── .claude/, .vscode/    Editor and Claude Code settings (not app code)
 └── src/                  All application code
 ```
@@ -54,7 +56,7 @@ src/
 ├── features/       One folder per screen: the screen's UI, logic, data
 ├── layouts/        RootLayout (app shell), TabsLayout (tab pages) and DetailLayout (pushed pages with a back button)
 ├── components/     Reusable UI components, plus a barrel (index.ts)
-├── lib/            Non-UI app logic that is not a screen (app-update, google-drive, restore-signal)
+├── lib/            Non-UI app logic that is not a screen (app-update, google-drive, restore-signal, storage)
 ├── assets/icon/    Our own SVG icon components (GitHub, LinkedIn)
 ├── constants/      Route names, page titles, layout numbers and the tab bar style (`getTabBarStyle`)
 ├── utils/          Small shared helpers (number formatting and input cleaning, haptics, toasts)
@@ -63,7 +65,7 @@ src/
 
 ### `app/` (routes)
 
-Every file here is a route. Keep them thin: a route file only renders the matching feature.
+Every file here is a route. Keep them thin: a route file only renders the matching feature. The Budget tab is the one that joins two: it places `backup-prompt` over `home`, because `home` never imports from it.
 
 ```
 app/
@@ -81,23 +83,24 @@ app/
 
 A feature folder holds everything for one screen:
 
-| File                     | Purpose                                  |
-| ------------------------ | ---------------------------------------- |
-| `index.tsx`              | The screen component (markup only)       |
-| `use-<feature>.ts`       | The screen's logic and state, as a hook  |
-| `<feature>.interface.ts` | Types for the hook and screen            |
-| `<feature>.data.ts`      | Static data (lists, labels, product IDs) |
-| `<feature>.utils.ts`     | Pure helper functions                    |
-| `<feature>.styles.ts`    | Unistyles styles                         |
+| File                     | Purpose                                     |
+| ------------------------ | ------------------------------------------- |
+| `index.tsx`              | The screen component (markup only)          |
+| `use-<feature>.ts`       | The screen's logic and state, as a hook     |
+| `<feature>.interface.ts` | Every shared type: props, hook return, data |
+| `<feature>.data.ts`      | Static data (lists, labels, product IDs)    |
+| `<feature>.utils.ts`     | Pure helper functions                       |
+| `<feature>.storage.ts`   | The feature's MMKV reads and writes         |
+| `<feature>.styles.ts`    | Unistyles styles                            |
 
 Create only the files a feature needs. Examples:
 
-- `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves to MMKV inside its handlers, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
-- `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
+- `home/`: the expense manager. `use-home.ts` holds the state (income, categories, sheet) and saves inside its handlers, `home.storage.ts` reads and writes the budget in MMKV, `home.utils.ts` has the pure maths (`computeBreakdown`, `parseStoredBudget`), `home.data.ts` the storage key, `home.styles.ts` and `home.interface.ts`.
+- `settings/`: `index.tsx`, `use-settings.ts` (System, Light or Dark mode, feedback email/form, rate and share, app version), `settings.interface.ts`, `settings.data.ts` (theme options, feedback email and form URL, Play Store links, social links), `settings.styles.ts`, `settings.storage.ts` (the saved theme mode), `settings.utils.ts` (`getPhoneModel`, the phone model added to the feedback email). Toasts come from `utils/toast.ts`.
 - `history/`: the read-only Past months page. `history.utils.ts` has the pure rules (`getMonthKey`, `createSnapshot`, `rollOver`, `parseStoredHistory`, `toMonthCardRows`, with `history.utils.test.ts`), `history.storage.ts` reads and writes MMKV and runs `runMonthRollover`, `use-history.ts` holds which month is open, plus `history.data.ts` and `history.interface.ts`. It imports the budget types and maths from `features/home`; `home` never imports from `history`.
 - `backup/`: the optional Google Drive backup page. `backup.utils.ts` has the pure rules (`createBackup`, `parseBackup`, `getErrorMessage`, with `backup.utils.test.ts`), `backup.storage.ts` reads and replaces the MMKV data, `backup.service.ts` finds, uploads and deletes the Drive file, and `backup.store.ts` keeps the connection and the running task outside React so they survive leaving the page, and `backup.actions.ts` holds the flows and their confirmations, and `use-backup.ts` gives the page its state and actions. `home` and `history` never import from it. It calls `stopPrompt` from `backup-prompt` after a backup or restore.
 - `backup-prompt/`: the popup that suggests a backup. `backup-prompt.utils.ts` decides when it shows (`decidePrompt`, with `backup-prompt.utils.test.ts`), `backup-prompt.storage.ts` keeps the counter in MMKV, `backup-prompt.launch.ts` runs it once per launch (with `backup-prompt.launch.test.ts`), `use-backup-prompt.ts` connects it to the screen, and the wording is in `backup-prompt.data.ts`.
-- `support/`: `index.tsx`, `use-support.ts` (store connection, purchases and the success and error toasts), `support.data.ts` (tip tiers), `support.interface.ts`, `support.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `support.utils.test.ts`). It has no styles file because it borrows `actionCardStyles` from the barrel.
+- `support/`: `index.tsx`, `use-support.ts` (store connection, purchases and the success and error toasts), `support.data.ts` (tip tiers), `support.interface.ts`, `support.utils.ts` (product-ID and purchase-error helpers, plus the `showThanks` and `showPending` toasts, built on `utils/toast.ts`, with `support.utils.test.ts`). It has `support.styles.ts` for its own text, and borrows `actionCardStyles` from the barrel for the price.
 
 ### `components/` (reusable UI)
 
@@ -113,7 +116,7 @@ components/card/
 Add `use-<name>.ts` when the component has logic (state, animation, handlers) and `<name>.utils.ts` or `<name>.data.ts` for helpers and static data. Current components:
 
 - `custom-switch/`: animation and toggle logic live in `use-custom-switch.ts`; the thumb travel distance is in `custom-switch.data.ts`.
-- `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.utils.ts` (the tab list: icon and label per route).
+- `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.data.ts` (the tab list: icon and label per route).
 - `tab-item/`: a single tab: the icon, plus the label when it is focused. The pill slides with React Native's own `Animated` (native driver), and the tab label is a plain `View` and `Text` shown only on the focused tab. Reanimated is deliberately not used here: its shared values and animated views were reset when the app resumed (after backgrounding or a purchase sheet), which left the pill on the wrong tab and hid the label.
 - `app-icon/`: renders any Lucide-style icon at a given size, color and stroke width. It owns `IBrandIconProps` and `IAppIcon` in `app-icon.interface.ts`, and the default stroke width is in `app-icon.data.ts`.
 - `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Support tier).
@@ -122,8 +125,8 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 - `app-toast/`: the themed toast host (`AppToast`, mounted once in `RootLayout`), a card on the theme's colours with a coloured left stripe per type (`app-toast.utils.ts`: success uses `primary`, error `danger`, info `warning`). Messages are still sent through `utils/toast.ts`.
 - `prompt-sheet/`: a bottom-sheet `Modal` with a title, text, an action, "Not now" and an optional "Don't ask again". Presentational.
 - `empty-state/` takes an optional `action`, a link under its description.
-- `update-banner/`: the "Update ready" card shown at the top of the screen. It is presentational (props: `visible`, `onRestart`, `onDismiss`), mounted once in `RootLayout`, and its wrapper uses `pointerEvents="box-none"` so only the card captures touches. It is not a `Modal`.
-- Components never import from `features/`.
+- `update-banner/`: the "Update ready" card shown at the top of the screen. It is presentational (props: `visible`, `onRestart`, `onDismiss`; `use-update-banner.ts` announces it to screen readers), mounted once in `RootLayout`, and its wrapper uses `pointerEvents="box-none"` so only the card captures touches. It is not a `Modal`.
+- Components never import from `features/`. They import each other by relative path, not through the barrel.
 
 `components/index.ts` is the barrel. Every component is exported from it.
 
@@ -143,11 +146,13 @@ Lucide 1.x no longer includes brand logos, so `github.tsx` and `linkedin.tsx` ar
 
 Non-UI logic that is not a screen. `use-app-update.ts` reads `useUpdates` from `expo-updates` and returns whether the banner is visible plus the Restart and Dismiss handlers; `app-update.utils.ts` has the pure visibility rule (`shouldShowUpdateBanner`, with `app-update.utils.test.ts`, kept free of `expo-updates` so Jest never loads the native module); `app-update.storage.ts` keeps the last dismissed update id in MMKV; plus `app-update.data.ts` and `app-update.interface.ts`. It runs no check of its own (see "App updates" below). `RootLayout` calls the hook and passes the result to `UpdateBanner`.
 
-### `lib/google-drive/` and `lib/restore-signal/`
+### `lib/google-drive/`, `lib/restore-signal/` and `lib/storage/`
 
 `google-drive.ts` is a small Drive REST client (find, save, read, delete) limited to the app's hidden folder, and `google-auth.ts` signs in and provides the access token. `google-auth.ios.ts` is a stub: the library is excluded from iOS builds in `package.json` (`expo.autolinking`), so its config plugin, which fails without iOS or Firebase settings, must not be added to `app.json`. The web client ID is an identifier, not a secret.
 
 `restore-signal/` tells the Budget tab that its saved data was replaced, so it remounts and reads it again.
+
+`storage/` holds the one MMKV instance (`mmkvStorage`). Only `*.storage.ts` files and `theme/unistyles.ts` (the saved theme, needed before the first render) use it.
 
 ### `utils/`
 

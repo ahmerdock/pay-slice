@@ -6,13 +6,8 @@ import {
   saveFile,
 } from "@/lib/google-drive/google-drive";
 import { BACKUP_FILE_NAME } from "./backup.data";
-import type { BackupParseResult } from "./backup.interface";
+import type { IRemoteBackup } from "./backup.interface";
 import { parseBackup } from "./backup.utils";
-
-interface IRemoteBackup {
-  fileId: string;
-  result: BackupParseResult;
-}
 
 export const fetchBackup = () =>
   withDriveToken(async (token): Promise<IRemoteBackup | null> => {

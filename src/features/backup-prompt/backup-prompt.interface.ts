@@ -21,3 +21,23 @@ export interface IPromptDecision {
   record: IPromptRecord;
   variant: PromptVariant | null;
 }
+
+export interface IBackupPromptProps {
+  // True while something on the screen should not be covered.
+  isCovered: () => boolean;
+}
+
+export interface IPromptCopy {
+  title: string;
+  description: string;
+  action: string;
+}
+
+export interface IUseBackupPromptReturn {
+  isVisible: boolean;
+  copy: IPromptCopy;
+  accept: () => void;
+  dismiss: () => void;
+  // Missing on the first prompt, which has no "Don't ask again".
+  stop: (() => void) | undefined;
+}

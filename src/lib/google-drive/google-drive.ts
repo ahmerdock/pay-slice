@@ -2,15 +2,14 @@ import {
   DRIVE_FILES_URL,
   DRIVE_TIMEOUT_MS,
   DRIVE_UPLOAD_URL,
+  MULTIPART_BOUNDARY,
+  NETWORK_STATUS,
 } from "./google-drive.data";
 import {
   buildMultipartBody,
   DriveError,
   escapeQueryValue,
-  NETWORK_STATUS,
 } from "./google-drive.utils";
-
-const BOUNDARY = "pay-slice-part-boundary";
 
 // The body is read inside the timeout too, so a stalled download also ends.
 const request = async (
@@ -75,8 +74,10 @@ export const saveFile = async (
     `${DRIVE_UPLOAD_URL}${path}?uploadType=multipart&fields=id`,
     {
       method: fileId ? "PATCH" : "POST",
-      headers: { "Content-Type": `multipart/related; boundary=${BOUNDARY}` },
-      body: buildMultipartBody(metadata, content, BOUNDARY),
+      headers: {
+        "Content-Type": `multipart/related; boundary=${MULTIPART_BOUNDARY}`,
+      },
+      body: buildMultipartBody(metadata, content, MULTIPART_BOUNDARY),
     },
   );
 };

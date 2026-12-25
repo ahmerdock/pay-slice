@@ -2,13 +2,10 @@ import Toast, { BaseToast } from "react-native-toast-message";
 import type { ToastConfigParams } from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
+import { TOAST_GAP, TOAST_LINES } from "./app-toast.data";
 import { appToastStyles } from "./app-toast.styles";
 import { getToastStripeColor } from "./app-toast.utils";
 import type { ToastKind } from "./app-toast.interface";
-
-const TOAST_LINES = 2;
-// Space between the toast and the navigation bar, or the screen edge.
-const TOAST_GAP = 16;
 
 // The library's default toast is a white card, which looks wrong on a dark
 // screen; this one uses the app's colors.

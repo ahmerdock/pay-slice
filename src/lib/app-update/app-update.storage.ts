@@ -1,4 +1,4 @@
-import { mmkvStorage } from "@/theme/unistyles";
+import { mmkvStorage } from "@/lib/storage/storage";
 import { DISMISSED_UPDATE_STORAGE_KEY } from "./app-update.data";
 
 export const loadDismissedUpdateId = (): string | null =>

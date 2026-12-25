@@ -1,4 +1,4 @@
-import { mmkvStorage } from "@/theme/unistyles";
+import { mmkvStorage } from "@/lib/storage/storage";
 import {
   loadPromptRecord,
   savePromptRecord,
@@ -6,7 +6,7 @@ import {
 } from "./backup-prompt.storage";
 import { decidePrompt } from "./backup-prompt.utils";
 
-jest.mock("@/theme/unistyles", () => {
+jest.mock("@/lib/storage/storage", () => {
   const data = new Map<string, string>();
 
   return {

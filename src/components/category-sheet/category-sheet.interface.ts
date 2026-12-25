@@ -21,3 +21,10 @@ export type IUseCategorySheetProps = Pick<
   | "otherPercent"
   | "onSave"
 >;
+
+export interface ILimitInput {
+  percent: number;
+  otherPercent: number;
+  // The saved percentage, or 0 for a new category.
+  originalPercent: number;
+}

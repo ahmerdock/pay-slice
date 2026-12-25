@@ -12,6 +12,7 @@ import type {
   IHistory,
   IMonthCategory,
   IMonthSnapshot,
+  IRowColors,
 } from "./history.interface";
 
 const EMPTY_HISTORY: IHistory = { lastMonth: null, months: [] };
@@ -106,11 +107,6 @@ export const getTotalPercent = (categories: IMonthCategory[]) =>
   Math.round(
     categories.reduce((total, category) => total + category.percent * 100, 0),
   ) / 100;
-
-interface IRowColors {
-  palette: readonly string[];
-  neutral: string;
-}
 
 // The lines shown when a month is opened: each category, then what was left
 // over or how far the plan went over 100%.

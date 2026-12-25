@@ -1,9 +1,9 @@
 import { runMonthRollover } from "@/features/history/history.storage";
 import { signalRestore } from "@/lib/restore-signal/use-restore-count";
-import { mmkvStorage } from "@/theme/unistyles";
+import { mmkvStorage } from "@/lib/storage/storage";
 import { applyBackup, createLocalBackup } from "./backup.storage";
 
-jest.mock("@/theme/unistyles", () => {
+jest.mock("@/lib/storage/storage", () => {
   const data = new Map<string, string>();
 
   return {

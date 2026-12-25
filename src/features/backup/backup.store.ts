@@ -1,15 +1,14 @@
 import { useSyncExternalStore } from "react";
-import type { BackupTask, IBackupState } from "./backup.interface";
+import type {
+  BackupTask,
+  IBackupSnapshot,
+  IBackupState,
+} from "./backup.interface";
 import {
   createLocalBackup,
   loadBackupState,
   saveBackupState,
 } from "./backup.storage";
-
-interface IBackupSnapshot {
-  state: IBackupState | null;
-  task: BackupTask | null;
-}
 
 // Outside React, so leaving and reopening the page still shows the running task
 // and its result, and cannot start a second one.

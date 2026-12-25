@@ -1,9 +1,7 @@
 import { StyleSheet } from "react-native-unistyles";
-import { createMMKV } from "react-native-mmkv";
+import { mmkvStorage } from "@/lib/storage/storage";
 import { parseThemeMode, THEME_STORAGE_KEY } from "./appearance";
 import { darkColors, lightColors } from "./colors";
-
-export const mmkvStorage = createMMKV();
 
 const typography = {
   body: {
