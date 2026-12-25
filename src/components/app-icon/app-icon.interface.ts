@@ -13,5 +13,4 @@ export interface IAppIconProps {
   icon: IAppIcon;
   size: number;
   color: string;
-  strokeWidth?: number;
 }

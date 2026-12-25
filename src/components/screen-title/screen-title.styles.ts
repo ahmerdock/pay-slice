@@ -3,7 +3,6 @@ import { StyleSheet } from "react-native-unistyles";
 export const screenTitleStyles = StyleSheet.create((theme) => ({
   container: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
   },
   title: {

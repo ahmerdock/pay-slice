@@ -14,7 +14,6 @@ export default function ActionCard(props: IActionCardProps) {
     disabled = false,
     trailing,
     accessibilityRole = "button",
-    checked,
     highlighted,
     singleLineLabel = false,
   } = props;
@@ -54,7 +53,7 @@ export default function ActionCard(props: IActionCardProps) {
       disabled={disabled}
       onPress={onPress}
       accessibilityRole={accessibilityRole}
-      accessibilityState={{ disabled, checked }}
+      accessibilityState={{ disabled }}
       style={disabled && actionCardStyles.disabled}
     >
       {content}

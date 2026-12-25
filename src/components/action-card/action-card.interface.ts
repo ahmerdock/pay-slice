@@ -7,8 +7,7 @@ export interface IActionCardProps {
   icon: IAppIcon;
   onPress?: () => void;
   disabled?: boolean;
-  accessibilityRole?: "button" | "link" | "switch";
-  checked?: boolean;
+  accessibilityRole?: "button" | "link";
   trailing?: ReactNode;
   highlighted?: boolean;
   // Keeps a label of unknown length, such as an email, on one line with "…".

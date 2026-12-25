@@ -75,7 +75,6 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
-      "^@/assets/(.*)$": "<rootDir>/src/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "transformIgnorePatterns": [

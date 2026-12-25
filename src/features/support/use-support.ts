@@ -139,7 +139,6 @@ export default function useSupport(): IUseSupportReturn {
         }
 
         acc[product.id] = {
-          id: product.id,
           displayPrice: product.displayPrice,
         };
         return acc;

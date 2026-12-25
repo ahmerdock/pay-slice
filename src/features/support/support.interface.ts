@@ -1,5 +1,4 @@
 export interface ISupportProductDetails {
-  id: string;
   displayPrice: string;
 }
 

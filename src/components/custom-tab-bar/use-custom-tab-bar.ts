@@ -58,7 +58,6 @@ export default function useCustomTabBar(props: ICustomTabBarProps) {
 
   return {
     tabBarWidth,
-    pillX,
     tabWidth,
     pillStyle,
     gradientColors,

@@ -9,9 +9,9 @@ export const loadHistory = (): IHistory =>
 
 // Saves the previous month when the calendar month has changed since the app
 // was last open. Safe to call as often as needed.
-export const runMonthRollover = (now: Date = new Date()) => {
+export const runMonthRollover = () => {
   const history = loadHistory();
-  const next = rollOver(history, loadBudget(), now);
+  const next = rollOver(history, loadBudget(), new Date());
 
   if (next !== history) {
     mmkvStorage.set(HISTORY_STORAGE_KEY, JSON.stringify(next));

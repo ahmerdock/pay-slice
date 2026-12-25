@@ -1,7 +1,7 @@
 export type ThemeMode = "system" | "light" | "dark";
 
 export const THEME_STORAGE_KEY = "app_theme";
-export const DEFAULT_THEME_MODE: ThemeMode = "system";
+const DEFAULT_THEME_MODE: ThemeMode = "system";
 
 // An unknown or missing saved value means "system", so a bad write never
 // leaves the app without a theme.
@@ -10,7 +10,7 @@ export const parseThemeMode = (value: string | undefined): ThemeMode =>
     ? value
     : DEFAULT_THEME_MODE;
 
-export interface IThemeRuntime {
+interface IThemeRuntime {
   setAdaptiveThemes: (enabled: boolean) => void;
   setTheme: (theme: "light" | "dark") => void;
 }
