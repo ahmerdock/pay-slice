@@ -28,6 +28,7 @@ export default function History() {
       ) : null}
 
       {months.map((entry) => {
+        const isExpanded = expandedMonth === entry.month;
         const palette = theme.colors.categoryPalette;
         const totalPercent = getTotalPercent(entry.categories);
         const remainingPercent = getRemainingPercent(totalPercent);
@@ -50,11 +51,16 @@ export default function History() {
                 ? `Plan went over by ${formatPercent(-remainingPercent)}`
                 : null
             }
-            rows={toMonthCardRows(entry, {
-              palette,
-              neutral: theme.colors.track,
-            })}
-            expanded={expandedMonth === entry.month}
+            // A closed month shows no rows, so they are only built for the open one.
+            rows={
+              isExpanded
+                ? toMonthCardRows(entry, {
+                    palette,
+                    neutral: theme.colors.track,
+                  })
+                : []
+            }
+            expanded={isExpanded}
             onToggle={() => toggleMonth(entry.month)}
           />
         );
