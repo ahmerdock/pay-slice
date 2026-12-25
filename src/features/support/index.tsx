@@ -12,6 +12,7 @@ export default function Support() {
   const {
     isAvailable,
     isProductsLoading,
+    isStoreChecked,
     isStoreUnavailable,
     productsById,
     purchasingProductId,
@@ -59,9 +60,9 @@ export default function Support() {
             trailing={
               isPurchasing || (isProductsLoading && !displayPrice) ? (
                 <ActivityIndicator size="small" color={theme.colors.primary} />
-              ) : displayPrice ? (
+              ) : displayPrice || isStoreChecked ? (
                 <Text style={actionCardStyles.trailingText}>
-                  {displayPrice}
+                  {displayPrice ?? "Unavailable"}
                 </Text>
               ) : null
             }

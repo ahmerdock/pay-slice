@@ -202,10 +202,8 @@ export default function useSupport(): IUseSupportReturn {
         if (!cancelled) {
           await consumePendingPurchases();
         }
-      } catch (loadError) {
-        if (!cancelled) {
-          showError(getErrorMessage(loadError));
-        }
+      } catch {
+        // No toast: the page itself says that tips could not be loaded.
       } finally {
         if (!cancelled) {
           setIsProductsLoading(false);
@@ -257,14 +255,14 @@ export default function useSupport(): IUseSupportReturn {
     ],
   );
 
+  const isStoreChecked = !isAvailable || (hasTriedStore && !isProductsLoading);
+
   return {
     isAvailable,
     isProductsLoading,
+    isStoreChecked,
     isStoreUnavailable:
-      isAvailable &&
-      hasTriedStore &&
-      !isProductsLoading &&
-      Object.keys(productsById).length === 0,
+      isAvailable && isStoreChecked && Object.keys(productsById).length === 0,
     productsById,
     purchasingProductId,
     purchase,
