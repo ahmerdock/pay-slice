@@ -3,6 +3,8 @@ export { actionCardStyles } from "./action-card/action-card.styles";
 export { default as AllocationBar } from "./allocation-bar";
 export { default as AppIcon } from "./app-icon";
 export { default as AppToast } from "./app-toast";
+export { default as Badge } from "./badge";
+export { default as BottomSheet } from "./bottom-sheet";
 export { default as Card } from "./card";
 export { default as CategoryRow } from "./category-row";
 export { default as CategorySheet } from "./category-sheet";

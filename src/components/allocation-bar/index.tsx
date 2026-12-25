@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { formatPercent } from "@/utils/format";
 import { getSegmentWidthPercent } from "./allocation-bar.utils";
-import { IAllocationBarProps } from "./allocation-bar.interface";
+import type { IAllocationBarProps } from "./allocation-bar.interface";
 import { allocationBarStyles } from "./allocation-bar.styles";
 
 export default function AllocationBar(props: IAllocationBarProps) {

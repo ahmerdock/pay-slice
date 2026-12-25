@@ -9,8 +9,9 @@ import ChevronUp from "lucide-react-native/icons/chevron-up";
 import { useUnistyles } from "react-native-unistyles";
 import AllocationBar from "../allocation-bar";
 import AppIcon from "../app-icon";
+import Badge from "../badge";
 import Card from "../card";
-import { IMonthCardProps } from "./month-card.interface";
+import type { IMonthCardProps } from "./month-card.interface";
 import { monthCardStyles } from "./month-card.styles";
 
 export default function MonthCard(props: IMonthCardProps) {
@@ -104,9 +105,7 @@ export default function MonthCard(props: IMonthCardProps) {
                     >
                       {row.label}
                     </Text>
-                    {row.isSavings ? (
-                      <Text style={monthCardStyles.badge}>Savings</Text>
-                    ) : null}
+                    {row.isSavings ? <Badge label="Savings" /> : null}
                   </View>
 
                   <Text style={monthCardStyles.percent}>{row.percentText}</Text>

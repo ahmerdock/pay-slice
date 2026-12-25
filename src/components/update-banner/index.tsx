@@ -14,7 +14,7 @@ import {
   DISMISS_LABEL,
   RESTART_LABEL,
 } from "./update-banner.data";
-import { IUpdateBannerProps } from "./update-banner.interface";
+import type { IUpdateBannerProps } from "./update-banner.interface";
 import { updateBannerStyles } from "./update-banner.styles";
 import useUpdateBanner from "./use-update-banner";
 

@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native-unistyles";
+import type { RowTone } from "../category-row/category-row.interface";
 
 export const monthCardStyles = StyleSheet.create((theme) => ({
   header: {
@@ -72,7 +73,7 @@ export const monthCardStyles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: 8,
   },
-  rowLabel: (tone: "default" | "muted" | "warning") => ({
+  rowLabel: (tone: RowTone) => ({
     flexShrink: 1,
     fontSize: 15,
     fontFamily: theme.typography.body.medium,
@@ -82,17 +83,6 @@ export const monthCardStyles = StyleSheet.create((theme) => ({
       warning: theme.colors.warning,
     }[tone],
   }),
-  badge: {
-    overflow: "hidden",
-    borderRadius: 6,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: theme.colors.primary,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    fontSize: 11,
-    fontFamily: theme.typography.body.bold,
-    color: theme.colors.primary,
-  },
   percent: {
     fontSize: 14,
     fontFamily: theme.typography.body.regular,
@@ -101,7 +91,7 @@ export const monthCardStyles = StyleSheet.create((theme) => ({
     minWidth: 48,
     textAlign: "right",
   },
-  amount: (tone: "default" | "muted" | "warning") => ({
+  amount: (tone: RowTone) => ({
     minWidth: 72,
     textAlign: "right",
     fontSize: 15,

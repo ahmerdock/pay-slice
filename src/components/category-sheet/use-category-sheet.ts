@@ -4,7 +4,7 @@ import {
   parsePositiveNumber,
   sanitizeDecimalInput,
 } from "@/utils/number-input";
-import { IUseCategorySheetProps } from "./category-sheet.interface";
+import type { IUseCategorySheetProps } from "./category-sheet.interface";
 import { getLimitMessage } from "./category-sheet.utils";
 
 export default function useCategorySheet(props: IUseCategorySheetProps) {

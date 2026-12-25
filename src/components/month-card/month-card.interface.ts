@@ -1,4 +1,5 @@
 import type { IAllocationSegment } from "../allocation-bar/allocation-bar.interface";
+import type { RowTone } from "../category-row/category-row.interface";
 
 export interface IMonthCardRow {
   id: string;
@@ -7,7 +8,7 @@ export interface IMonthCardRow {
   amountText: string;
   color?: string;
   isSavings?: boolean;
-  tone?: "default" | "muted" | "warning";
+  tone?: RowTone;
 }
 
 export interface IMonthCardProps {

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Animated, LayoutChangeEvent } from "react-native";
+import type { LayoutChangeEvent } from "react-native";
+import { Animated } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 import { tapHaptic } from "@/utils/haptics";
-import { ICustomTabBarProps } from "./custom-tab-bar.interface";
+import type { ICustomTabBarProps } from "./custom-tab-bar.interface";
 
 export default function useCustomTabBar(props: ICustomTabBarProps) {
   const { state, emitter, navigateToTab } = props;

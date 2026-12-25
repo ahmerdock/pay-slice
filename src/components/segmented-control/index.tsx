@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from "react-native";
-import { ISegmentedControlProps } from "./segmented-control.interface";
+import type { ISegmentedControlProps } from "./segmented-control.interface";
 import { segmentedControlStyles } from "./segmented-control.styles";
 
 export default function SegmentedControl<T extends string>(

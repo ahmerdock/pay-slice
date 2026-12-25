@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 import AppIcon from "../app-icon";
-import { IEmptyStateProps } from "./empty-state.interface";
+import type { IEmptyStateProps } from "./empty-state.interface";
 import { emptyStateStyles } from "./empty-state.styles";
 
 export default function EmptyState(props: IEmptyStateProps) {

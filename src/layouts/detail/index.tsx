@@ -4,7 +4,7 @@ import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUnistyles } from "react-native-unistyles";
 import { AppIcon, ScreenTitle } from "@/components";
-import { IDetailLayoutProps } from "./detail.interface";
+import type { IDetailLayoutProps } from "./detail.interface";
 import { detailStyles } from "./detail.styles";
 
 // A page opened from a tab, with a back button and no tab bar.

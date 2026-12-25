@@ -7,6 +7,7 @@ import {
   NO_GOOGLE_ACCOUNT,
   UNAUTHORIZED_STATUS,
 } from "@/lib/google-drive/google-drive.data";
+import { isRecord } from "@/utils/is-record";
 import { BACKUP_VERSION } from "./backup.data";
 import type {
   BackupParseResult,
@@ -18,9 +19,6 @@ import type {
 const DRIVE_BUSY = "Google Drive is busy. Try again later";
 
 const INVALID: BackupParseResult = { status: "invalid" };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isDate = (value: unknown): value is string =>
   typeof value === "string" && Number.isFinite(Date.parse(value));

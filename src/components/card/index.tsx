@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { cardStyles } from "./card.styles";
-import { ICardProps } from "./card.interface";
+import type { ICardProps } from "./card.interface";
 
 export default function Card(props: ICardProps) {
   const { children, highlighted = false, stacked = false } = props;

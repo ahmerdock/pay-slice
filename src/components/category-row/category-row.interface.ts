@@ -1,3 +1,5 @@
+export type RowTone = "default" | "muted" | "warning";
+
 export interface ICategoryRowProps {
   label: string;
   percentText: string;
@@ -5,5 +7,5 @@ export interface ICategoryRowProps {
   onPress?: () => void;
   color?: string;
   badge?: string;
-  tone?: "default" | "muted" | "warning";
+  tone?: RowTone;
 }

@@ -1,5 +1,5 @@
 import { ICON_STROKE_WIDTH } from "./app-icon.data";
-import { IAppIconProps } from "./app-icon.interface";
+import type { IAppIconProps } from "./app-icon.interface";
 
 export default function AppIcon(props: IAppIconProps) {
   const { icon: Icon, size, color } = props;

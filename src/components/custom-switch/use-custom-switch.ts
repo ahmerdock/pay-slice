@@ -5,7 +5,7 @@ import {
   withSpring,
 } from "react-native-reanimated";
 import { THUMB_TRAVEL } from "./custom-switch.data";
-import { ICustomSwitchProps } from "./custom-switch.interface";
+import type { ICustomSwitchProps } from "./custom-switch.interface";
 
 export default function useCustomSwitch(props: ICustomSwitchProps) {
   const { value, onValueChange } = props;

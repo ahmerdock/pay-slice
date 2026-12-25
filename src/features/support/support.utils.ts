@@ -9,19 +9,17 @@ const SUPPORT_SKU_SET = new Set<string>(SUPPORT_SKUS);
 export const isSupportProductId = (productId: string): boolean =>
   SUPPORT_SKU_SET.has(productId);
 
-export const isUserCancelledError = (error: unknown): boolean => {
-  if (error && typeof error === "object" && "code" in error) {
-    return error.code === ErrorCode.UserCancelled;
-  }
-
-  return false;
-};
-
-export const isPendingError = (error: unknown): boolean =>
+const hasErrorCode = (error: unknown, code: ErrorCode): boolean =>
   !!error &&
   typeof error === "object" &&
   "code" in error &&
-  error.code === ErrorCode.Pending;
+  error.code === code;
+
+export const isUserCancelledError = (error: unknown): boolean =>
+  hasErrorCode(error, ErrorCode.UserCancelled);
+
+export const isPendingError = (error: unknown): boolean =>
+  hasErrorCode(error, ErrorCode.Pending);
 
 const UNKNOWN_ERROR_MESSAGE = "An unexpected error occurred";
 

@@ -1,5 +1,7 @@
+import { isRecord } from "@/utils/is-record";
 import { sanitizeDecimalInput } from "@/utils/number-input";
-import { IBreakdown, IBudget, ICategory } from "./home.interface";
+import { FULL_BASIS_POINTS, toBasisPoints } from "@/utils/percent";
+import type { IBreakdown, IBudget, ICategory } from "./home.interface";
 
 const EMPTY_BUDGET: IBudget = { income: "", categories: [] };
 
@@ -14,17 +16,17 @@ export const computeBreakdown = (
   let allocatedCents = 0;
 
   const cents = categories.map((category) => {
-    const basisPoints = Math.round(category.percent * 100);
+    const basisPoints = toBasisPoints(category.percent);
 
     totalBasisPoints += basisPoints;
 
-    return Math.round((incomeCents * basisPoints) / 10000);
+    return Math.round((incomeCents * basisPoints) / FULL_BASIS_POINTS);
   });
 
   // A full 100% split must add up to the income exactly. Rounding each share
   // can leave a cent over or under, so the difference goes to the savings
   // category (or the last one when there is none).
-  if (totalBasisPoints === 10000 && categories.length > 0) {
+  if (totalBasisPoints === FULL_BASIS_POINTS && categories.length > 0) {
     const savingsIndex = categories.findIndex(
       (category) => category.isSavings === true,
     );
@@ -46,21 +48,18 @@ export const computeBreakdown = (
   return {
     rows,
     totalPercent: totalBasisPoints / 100,
-    remainingPercent: (10000 - totalBasisPoints) / 100,
+    remainingPercent: (FULL_BASIS_POINTS - totalBasisPoints) / 100,
     remainingAmount: (incomeCents - allocatedCents) / 100,
-    isOver: totalBasisPoints > 10000,
+    isOver: totalBasisPoints > FULL_BASIS_POINTS,
   };
 };
 
 const isCategory = (value: unknown): value is ICategory => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const { id, label, percent, colorIndex, isSavings } = value as Record<
-    string,
-    unknown
-  >;
+  const { id, label, percent, colorIndex, isSavings } = value;
 
   return (
     typeof id === "string" &&
@@ -85,11 +84,11 @@ export const parseStoredBudget = (raw: string | undefined): IBudget => {
   try {
     const data: unknown = JSON.parse(raw);
 
-    if (typeof data !== "object" || data === null) {
+    if (!isRecord(data)) {
       return EMPTY_BUDGET;
     }
 
-    const { income, categories } = data as Record<string, unknown>;
+    const { income, categories } = data;
 
     return {
       income: typeof income === "string" ? sanitizeDecimalInput(income) : "",

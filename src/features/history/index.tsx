@@ -5,6 +5,7 @@ import { getCategoryColor } from "@/features/home/home.utils";
 import { PAGE_TITLES } from "@/constants/routes";
 import { DetailLayout } from "@/layouts";
 import { formatAmount, formatPercent } from "@/utils/format";
+import { getRemainingPercent } from "@/utils/percent";
 import {
   formatMonthLabel,
   getTotalPercent,
@@ -29,7 +30,7 @@ export default function History() {
       {months.map((entry) => {
         const palette = theme.colors.categoryPalette;
         const totalPercent = getTotalPercent(entry.categories);
-        const remainingPercent = Math.round((100 - totalPercent) * 100) / 100;
+        const remainingPercent = getRemainingPercent(totalPercent);
 
         return (
           <MonthCard

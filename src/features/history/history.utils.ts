@@ -6,7 +6,9 @@ import {
 import type { IBudget } from "@/features/home/home.interface";
 import type { IMonthCardRow } from "@/components/month-card/month-card.interface";
 import { formatAmount, formatPercent } from "@/utils/format";
+import { isRecord } from "@/utils/is-record";
 import { parsePositiveNumber } from "@/utils/number-input";
+import { getRemainingPercent } from "@/utils/percent";
 import { MAX_HISTORY_MONTHS, MONTH_NAMES } from "./history.data";
 import type {
   IHistory,
@@ -66,6 +68,12 @@ export const createSnapshot = (
   };
 };
 
+// Newest first, on a copy, so the list passed in keeps its order.
+const keepRecentMonths = (months: IMonthSnapshot[]) =>
+  [...months]
+    .sort((a, b) => b.month.localeCompare(a.month))
+    .slice(0, MAX_HISTORY_MONTHS);
+
 // Decides what to do when the app opens. Returns the same object when nothing
 // changes, so the caller can skip a write.
 export const rollOver = (
@@ -97,9 +105,7 @@ export const rollOver = (
 
   return {
     lastMonth: currentMonth,
-    months: kept
-      .sort((a, b) => b.month.localeCompare(a.month))
-      .slice(0, MAX_HISTORY_MONTHS),
+    months: keepRecentMonths(kept),
   };
 };
 
@@ -123,8 +129,9 @@ export const toMonthCardRows = (
     isSavings: category.isSavings,
   }));
 
-  const remainingPercent =
-    Math.round((100 - getTotalPercent(entry.categories)) * 100) / 100;
+  const remainingPercent = getRemainingPercent(
+    getTotalPercent(entry.categories),
+  );
   const remainingAmount =
     Math.round((entry.income - entry.allocated) * 100) / 100;
 
@@ -148,14 +155,11 @@ export const toMonthCardRows = (
 };
 
 const isMonthCategory = (value: unknown): value is IMonthCategory => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const { id, label, percent, colorIndex, amount, isSavings } = value as Record<
-    string,
-    unknown
-  >;
+  const { id, label, percent, colorIndex, amount, isSavings } = value;
 
   return (
     typeof id === "string" &&
@@ -171,14 +175,11 @@ const isMonthCategory = (value: unknown): value is IMonthCategory => {
 };
 
 const isMonthSnapshot = (value: unknown): value is IMonthSnapshot => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
 
-  const { month, income, allocated, saved, categories } = value as Record<
-    string,
-    unknown
-  >;
+  const { month, income, allocated, saved, categories } = value;
 
   return (
     typeof month === "string" &&
@@ -201,11 +202,11 @@ export const parseStoredHistory = (raw: string | undefined): IHistory => {
   try {
     const data: unknown = JSON.parse(raw);
 
-    if (typeof data !== "object" || data === null) {
+    if (!isRecord(data)) {
       return EMPTY_HISTORY;
     }
 
-    const { lastMonth, months } = data as Record<string, unknown>;
+    const { lastMonth, months } = data;
 
     return {
       lastMonth:
@@ -213,10 +214,7 @@ export const parseStoredHistory = (raw: string | undefined): IHistory => {
           ? lastMonth
           : null,
       months: Array.isArray(months)
-        ? months
-            .filter(isMonthSnapshot)
-            .sort((a, b) => b.month.localeCompare(a.month))
-            .slice(0, MAX_HISTORY_MONTHS)
+        ? keepRecentMonths(months.filter(isMonthSnapshot))
         : [],
     };
   } catch {

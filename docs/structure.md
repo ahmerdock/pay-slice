@@ -59,7 +59,7 @@ src/
 ├── lib/            Non-UI app logic that is not a screen (app-update, google-drive, restore-signal, storage)
 ├── assets/icon/    Our own SVG icon components (GitHub, LinkedIn)
 ├── constants/      Route names, page titles, layout numbers and the tab bar style (`getTabBarStyle`)
-├── utils/          Small shared helpers (number formatting and input cleaning, haptics, toasts)
+├── utils/          Small shared helpers (number formatting and input cleaning, percentages, haptics, toasts)
 └── theme/          Unistyles setup: themes, fonts, saved-theme loading
 ```
 
@@ -119,11 +119,13 @@ Add `use-<name>.ts` when the component has logic (state, animation, handlers) an
 - `custom-tab-bar/`: `use-custom-tab-bar.ts` (pill animation, press handling) and `custom-tab-bar.data.ts` (the tab list: icon and label per route).
 - `tab-item/`: a single tab: the icon, plus the label when it is focused. The pill slides with React Native's own `Animated` (native driver), and the tab label is a plain `View` and `Text` shown only on the focused tab. Reanimated is deliberately not used here: its shared values and animated views were reset when the app resumed (after backgrounding or a purchase sheet), which left the pill on the wrong tab and hid the label.
 - `app-icon/`: renders any Lucide-style icon at a given size and color. It owns `IBrandIconProps` and `IAppIcon` in `app-icon.interface.ts`, and the stroke width is in `app-icon.data.ts`.
-- `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Support tier).
+- `bottom-sheet/`: the shared sheet behind `category-sheet/` and `prompt-sheet/`: the `Modal`, backdrop, handle, title and keyboard handling.
+- `badge/`: the small outlined tag ("Savings") on category rows and month cards.
+- `action-card/`, `card/`, `empty-state/`, `screen-title/`, `short-heading/`, `segmented-control/`: small building blocks. `card/` and `action-card/` take `highlighted` (primary border, used on the middle Support tier), and `action-card/` takes `showChevron` for a card that opens something else.
 - `month-card/`: one past month on the Past months page: month, income, saved amount, a compact allocation bar, and a category breakdown that opens on tap.
-- `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `allocation-bar/` has a `compact` mode (thinner, no caption) used inside month cards; `card/` has a `stacked` mode for top-to-bottom content. `category-sheet/` is a bottom-sheet `Modal` with a label and a percentage field, used for both adding and editing, and has a "Counts as savings" switch; `use-category-sheet.ts` holds its form state, the 100% limit message and the ref that moves focus from the label field to the percentage field.
+- `allocation-bar/`, `category-row/`, `category-sheet/`: the Home screen pieces. `allocation-bar/` has a `compact` mode (thinner, no caption) used inside month cards; `card/` has a `stacked` mode for top-to-bottom content. `category-sheet/` is a `BottomSheet` with a label and a percentage field, used for both adding and editing, and has a "Counts as savings" switch; `use-category-sheet.ts` holds its form state, the 100% limit message and the ref that moves focus from the label field to the percentage field.
 - `app-toast/`: the themed toast host (`AppToast`, mounted once in `RootLayout`), a card on the theme's colours with a coloured left stripe per type (`app-toast.utils.ts`: success uses `primary`, error `danger`, info `warning`). Messages are still sent through `utils/toast.ts`.
-- `prompt-sheet/`: a bottom-sheet `Modal` with a title, text, an action, "Not now" and an optional "Don't ask again". Presentational.
+- `prompt-sheet/`: a `BottomSheet` with a title, text, an action, "Not now" and an optional "Don't ask again". Presentational.
 - `empty-state/` takes an optional `action`, a link under its description.
 - `update-banner/`: the "Update ready" card shown at the top of the screen. It is presentational (props: `visible`, `onRestart`, `onDismiss`; `use-update-banner.ts` announces it to screen readers), mounted once in `RootLayout`, and its wrapper uses `pointerEvents="box-none"` so only the card captures touches. It is not a `Modal`.
 - Components never import from `features/`. They import each other by relative path, not through the barrel.
@@ -161,11 +163,13 @@ Small helpers shared by features and components. The number helpers are pure; `h
 - `haptics.ts`: `tapHaptic`, `successHaptic`, `warningHaptic`. Taps use `impactAsync`, which works when the phone's touch feedback setting is off; on Android, success and warning use `performAndroidHapticsAsync`. Errors are swallowed.
 - `toast.ts`: `showError`, `showSuccess`, `showInfo`. Each shows a toast and also announces it to screen readers, so any new message should go through it rather than calling `Toast.show` directly.
 - `format.ts`: `formatAmount` (thousands separators, up to 2 decimals, no currency symbol) and `formatPercent`.
+- `percent.ts`: `toBasisPoints`, `FULL_BASIS_POINTS` and `getRemainingPercent`, so percentages are always compared in hundredths of a percent.
+- `is-record.ts`: `isRecord`, the check used before reading parsed JSON.
 - `number-input.ts`: `sanitizeDecimalInput`, which cleans a typed number (digits and one decimal point, a comma counts as the point, at most 2 decimals), and `parsePositiveNumber`, which returns the number or 0 for empty, invalid or non-positive text.
 
 ### Hard-coded colours (intentional)
 
-Theme colours come from the theme everywhere except two kinds of place: the dimmed backdrop behind the category and prompt sheets in `category-sheet.styles.ts` and `prompt-sheet.styles.ts` (`rgba(0, 0, 0, 0.5)`, the same on both themes), and the default `color` of the GitHub and LinkedIn icons (`#000000`, a fallback prop value).
+Theme colours come from the theme everywhere except two kinds of place: the dimmed backdrop behind the bottom sheets in `bottom-sheet.styles.ts` (`rgba(0, 0, 0, 0.5)`, the same on both themes), and the default `color` of the GitHub and LinkedIn icons (`#000000`, a fallback prop value).
 
 ## Android manifest hardening
 
@@ -243,4 +247,4 @@ The tab is called Budget (`PAGE_TITLES.HOME`), and its code lives in `features/h
 
 ## Tests
 
-Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the sheet limit (`category-sheet.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`) the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`), the backup rules (`backup.utils.test.ts`), the backup prompt (`backup-prompt.utils.test.ts`, `backup-prompt.launch.test.ts`, `backup-prompt.storage.test.ts`), the backup flows, storage and startup guard (`backup.actions.test.ts`, `backup.storage.test.ts`, `backup.store.test.ts`), the Drive client, sign-in and helpers (`google-drive.test.ts`, `google-auth.test.ts`, `google-drive.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet component are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.
+Jest with the `jest-expo` preset (`pnpm test`). Covered: the money maths (`home.utils.test.ts`), the sheet limit (`category-sheet.utils.test.ts`), the number helpers (`utils/format.test.ts`, `utils/number-input.test.ts`, `utils/percent.test.ts`), the parsed-JSON check (`utils/is-record.test.ts`), the purchase helpers (`support.utils.test.ts`) the history rules (`history.utils.test.ts`), the backup rules (`backup.utils.test.ts`), the backup prompt (`backup-prompt.utils.test.ts`, `backup-prompt.launch.test.ts`, `backup-prompt.storage.test.ts`), the backup flows, storage and startup guard (`backup.actions.test.ts`, `backup.storage.test.ts`, `backup.store.test.ts`), the Drive client, sign-in and helpers (`google-drive.test.ts`, `google-auth.test.ts`, `google-drive.utils.test.ts`) and the update banner's visibility rule (`app-update.utils.test.ts`). The screen hooks (`use-home`, `use-support`, `use-app-update`), the update banner and the category sheet component are not unit-tested yet. Test files that import `support.data` must mock it, because its Lucide icon imports do not load under Jest.

@@ -1,5 +1,5 @@
 import { Text } from "react-native";
-import { IShortHeadingProps } from "./short-heading.interface";
+import type { IShortHeadingProps } from "./short-heading.interface";
 import { shortHeadingStyles } from "./short-heading.styles";
 
 export default function ShortHeading(props: IShortHeadingProps) {

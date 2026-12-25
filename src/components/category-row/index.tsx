@@ -1,6 +1,7 @@
 import { Text, TouchableOpacity, View } from "react-native";
+import Badge from "../badge";
 import Card from "../card";
-import { ICategoryRowProps } from "./category-row.interface";
+import type { ICategoryRowProps } from "./category-row.interface";
 import { categoryRowStyles } from "./category-row.styles";
 
 export default function CategoryRow(props: ICategoryRowProps) {
@@ -21,7 +22,7 @@ export default function CategoryRow(props: ICategoryRowProps) {
       <View style={categoryRowStyles.textWrap}>
         <View style={categoryRowStyles.labelRow}>
           <Text style={categoryRowStyles.label(tone)}>{label}</Text>
-          {badge ? <Text style={categoryRowStyles.badge}>{badge}</Text> : null}
+          {badge ? <Badge label={badge} /> : null}
         </View>
         <Text style={categoryRowStyles.percent}>{percentText}</Text>
       </View>

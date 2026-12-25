@@ -1,6 +1,6 @@
 import { Pressable } from "react-native";
 import Animated from "react-native-reanimated";
-import { ICustomSwitchProps } from "./custom-switch.interface";
+import type { ICustomSwitchProps } from "./custom-switch.interface";
 import { customSwitchStyles } from "./custom-switch.styles";
 import useCustomSwitch from "./use-custom-switch";
 

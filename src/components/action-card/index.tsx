@@ -1,8 +1,9 @@
 import { Text, TouchableOpacity, View } from "react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useUnistyles } from "react-native-unistyles";
 import AppIcon from "../app-icon";
 import Card from "../card";
-import { IActionCardProps } from "./action-card.interface";
+import type { IActionCardProps } from "./action-card.interface";
 import { actionCardStyles } from "./action-card.styles";
 
 export default function ActionCard(props: IActionCardProps) {
@@ -13,6 +14,7 @@ export default function ActionCard(props: IActionCardProps) {
     onPress,
     disabled = false,
     trailing,
+    showChevron = false,
     accessibilityRole = "button",
     highlighted,
     singleLineLabel = false,
@@ -39,6 +41,16 @@ export default function ActionCard(props: IActionCardProps) {
 
       {trailing ? (
         <View style={actionCardStyles.trailingWrap}>{trailing}</View>
+      ) : null}
+
+      {showChevron ? (
+        <View style={actionCardStyles.trailingWrap}>
+          <AppIcon
+            icon={ChevronRight}
+            size={20}
+            color={theme.colors.textSecondary}
+          />
+        </View>
       ) : null}
     </Card>
   );

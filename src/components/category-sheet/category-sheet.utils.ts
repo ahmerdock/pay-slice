@@ -1,10 +1,6 @@
 import { formatPercent } from "@/utils/format";
+import { FULL_BASIS_POINTS, toBasisPoints } from "@/utils/percent";
 import type { ILimitInput } from "./category-sheet.interface";
-
-// Hundredths of a percent, so sums never pick up floating point drift.
-const toBasisPoints = (percent: number) => Math.round(percent * 100);
-
-const FULL_BASIS_POINTS = 10000;
 
 // The message that blocks saving, or null when it is fine. A category that does
 // not grow can always be saved, so a budget that is already over 100% can still

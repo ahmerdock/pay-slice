@@ -8,12 +8,10 @@ import { router } from "expo-router";
 import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import Plus from "lucide-react-native/icons/plus";
 import PieChart from "lucide-react-native/icons/chart-pie";
-import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useUnistyles } from "react-native-unistyles";
 import {
   ActionCard,
   AllocationBar,
-  AppIcon,
   CategoryRow,
   CategorySheet,
   EmptyState,
@@ -22,12 +20,14 @@ import {
 import { PAGE_TITLES, ROUTE_PATHS } from "@/constants/routes";
 import { TabsLayout } from "@/layouts";
 import { formatAmount, formatPercent } from "@/utils/format";
-import { IHomeProps } from "./home.interface";
+import type { IHomeProps } from "./home.interface";
 import { homeStyles } from "./home.styles";
 import { getCategoryColor, getCategoryColorIndex } from "./home.utils";
 import useHome from "./use-home";
 
-export default function Home({ onSheetChange }: IHomeProps) {
+export default function Home(props: IHomeProps) {
+  const { onSheetChange } = props;
+
   const { theme } = useUnistyles();
   const {
     breakdown,
@@ -53,10 +53,6 @@ export default function Home({ onSheetChange }: IHomeProps) {
 
   const { rows, totalPercent, remainingPercent, remainingAmount, isOver } =
     breakdown;
-
-  const chevron = (
-    <AppIcon icon={ChevronRight} size={20} color={theme.colors.textSecondary} />
-  );
 
   const rowColors = rows.map((row, index) =>
     getCategoryColor(
@@ -167,7 +163,7 @@ export default function Home({ onSheetChange }: IHomeProps) {
           label="Past months"
           description="See how earlier months went"
           icon={CalendarClock}
-          trailing={chevron}
+          showChevron
           onPress={() => router.push(ROUTE_PATHS.HISTORY)}
         />
       </Animated.View>

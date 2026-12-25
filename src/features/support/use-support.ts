@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "react-native";
 import { getAvailablePurchases, useIAP } from "expo-iap";
 import type { Purchase } from "expo-iap";
+import { showError } from "@/utils/toast";
 import {
   getErrorMessage,
   SUPPORT_SKUS,
@@ -11,7 +12,6 @@ import {
   showPending,
   showThanks,
 } from "./support.utils";
-import { showError } from "@/utils/toast";
 import type {
   ISupportProductDetails,
   IUseSupportReturn,
@@ -69,13 +69,10 @@ export default function useSupport(): IUseSupportReturn {
     [],
   );
 
-  const setPurchasingProductIdState = useCallback(
-    (productId: string | null) => {
-      purchasingProductIdRef.current = productId;
-      setPurchasingProductId(productId);
-    },
-    [],
-  );
+  const updatePurchasingProductId = useCallback((productId: string | null) => {
+    purchasingProductIdRef.current = productId;
+    setPurchasingProductId(productId);
+  }, []);
 
   const handlePurchaseError = useCallback(
     (purchaseError: unknown) => {
@@ -85,9 +82,9 @@ export default function useSupport(): IUseSupportReturn {
         showError(getErrorMessage(purchaseError));
       }
 
-      setPurchasingProductIdState(null);
+      updatePurchasingProductId(null);
     },
-    [setPurchasingProductIdState],
+    [updatePurchasingProductId],
   );
 
   const {
@@ -104,7 +101,7 @@ export default function useSupport(): IUseSupportReturn {
 
       if (purchase.purchaseState === "pending") {
         showPending();
-        setPurchasingProductIdState(null);
+        updatePurchasingProductId(null);
         return;
       }
 
@@ -121,7 +118,7 @@ export default function useSupport(): IUseSupportReturn {
       } catch (finishError) {
         showError(getErrorMessage(finishError));
       } finally {
-        setPurchasingProductIdState(null);
+        updatePurchasingProductId(null);
       }
     },
     onPurchaseError: handlePurchaseError,
@@ -232,7 +229,7 @@ export default function useSupport(): IUseSupportReturn {
         return;
       }
 
-      setPurchasingProductIdState(productId);
+      updatePurchasingProductId(productId);
       try {
         await requestPurchase({
           request: {
@@ -252,7 +249,7 @@ export default function useSupport(): IUseSupportReturn {
       isProductsLoading,
       productsById,
       requestPurchase,
-      setPurchasingProductIdState,
+      updatePurchasingProductId,
     ],
   );
 

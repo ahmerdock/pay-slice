@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_BAR_MARGIN } from "@/constants/layout";
 import TabItem from "../tab-item";
 import { TAB_CONFIG } from "./custom-tab-bar.data";
-import { ICustomTabBarProps } from "./custom-tab-bar.interface";
+import type { ICustomTabBarProps } from "./custom-tab-bar.interface";
 import { customTabBarStyles } from "./custom-tab-bar.styles";
 import useCustomTabBar from "./use-custom-tab-bar";
 

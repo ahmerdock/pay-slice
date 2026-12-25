@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useUnistyles } from "react-native-unistyles";
 import { useBottomTabBarHeight } from "expo-router/tabs";
 import { ScreenTitle } from "@/components";
-import { ITabsLayoutProps } from "./tabs.interface";
+import type { ITabsLayoutProps } from "./tabs.interface";
 import { tabsStyles } from "./tabs.styles";
 
 export default function TabsLayout(props: ITabsLayoutProps) {

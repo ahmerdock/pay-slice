@@ -2,15 +2,8 @@ import { Platform, Text } from "react-native";
 import { router } from "expo-router";
 import Cloud from "lucide-react-native/icons/cloud";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
-import ChevronRight from "lucide-react-native/icons/chevron-right";
-import { useUnistyles } from "react-native-unistyles";
 import { TabsLayout } from "@/layouts";
-import {
-  ActionCard,
-  AppIcon,
-  SegmentedControl,
-  ShortHeading,
-} from "@/components";
+import { ActionCard, SegmentedControl, ShortHeading } from "@/components";
 import { PAGE_TITLES, ROUTE_PATHS } from "@/constants/routes";
 import {
   HELP_ROWS,
@@ -22,15 +15,10 @@ import { settingsStyles } from "./settings.styles";
 import useSettings from "./use-settings";
 
 export default function Settings() {
-  const { theme } = useUnistyles();
   const { themeMode, appVersion, changeThemeMode, openLink, pressHelpRow } =
     useSettings();
 
   const isAndroid = Platform.OS === "android";
-
-  const chevron = (
-    <AppIcon icon={ChevronRight} size={20} color={theme.colors.textSecondary} />
-  );
 
   return (
     <TabsLayout titleProps={{ title: PAGE_TITLES.SETTINGS }}>
@@ -52,7 +40,7 @@ export default function Settings() {
           label="Backup"
           description="Save your data to your Google Drive"
           icon={Cloud}
-          trailing={chevron}
+          showChevron
           onPress={() => router.push(ROUTE_PATHS.BACKUP)}
         />
       ) : null}
@@ -63,7 +51,7 @@ export default function Settings() {
           description="How Pay Slice handles your data"
           icon={ShieldCheck}
           accessibilityRole="link"
-          trailing={chevron}
+          showChevron
           onPress={() => openLink(PRIVACY_POLICY_URL)}
         />
       ) : null}
@@ -76,7 +64,7 @@ export default function Settings() {
           label={row.label}
           description={row.description}
           icon={row.icon}
-          trailing={chevron}
+          showChevron
           onPress={() => pressHelpRow(row.key)}
         />
       ))}
@@ -90,7 +78,7 @@ export default function Settings() {
           description={link.description}
           icon={link.icon}
           accessibilityRole="link"
-          trailing={chevron}
+          showChevron
           onPress={() => openLink(link.url)}
         />
       ))}

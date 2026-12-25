@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { useUnistyles } from "react-native-unistyles";
 import AppIcon from "../app-icon";
-import { ITabItemProps } from "./tab-item.interface";
+import type { ITabItemProps } from "./tab-item.interface";
 import { tabItemStyles } from "./tab-item.styles";
 
 export default function TabItem(props: ITabItemProps) {

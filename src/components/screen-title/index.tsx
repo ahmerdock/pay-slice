@@ -1,5 +1,5 @@
 import { View, Text } from "react-native";
-import { IScreenTitleProps } from "./screen-title.interface";
+import type { IScreenTitleProps } from "./screen-title.interface";
 import { screenTitleStyles } from "./screen-title.styles";
 
 export default function ScreenTitle(props: IScreenTitleProps) {

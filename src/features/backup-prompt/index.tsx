@@ -3,7 +3,9 @@ import { PROMPT_NOTE } from "./backup-prompt.data";
 import type { IBackupPromptProps } from "./backup-prompt.interface";
 import useBackupPrompt from "./use-backup-prompt";
 
-export default function BackupPrompt({ isCovered }: IBackupPromptProps) {
+export default function BackupPrompt(props: IBackupPromptProps) {
+  const { isCovered } = props;
+
   const { isVisible, copy, accept, dismiss, stop } = useBackupPrompt(isCovered);
 
   return (
