@@ -29,9 +29,12 @@ export default function useSettings(): IUseSettingsReturn {
 
     applyThemeMode(mode, UnistylesRuntime);
 
-    saveThemeMode(mode);
     setThemeMode(mode);
     tapHaptic();
+
+    if (!saveThemeMode(mode)) {
+      showError("Couldn't save your theme");
+    }
   };
 
   const openLink = async (url: string) => {
@@ -55,8 +58,12 @@ export default function useSettings(): IUseSettingsReturn {
         `mailto:${FEEDBACK_EMAIL}?subject=${subject}&body=${body}`,
       );
     } catch {
-      await Clipboard.setStringAsync(FEEDBACK_EMAIL);
-      showInfo("No email app found", `${FEEDBACK_EMAIL} copied`);
+      try {
+        await Clipboard.setStringAsync(FEEDBACK_EMAIL);
+        showInfo("No email app found", `${FEEDBACK_EMAIL} copied`);
+      } catch {
+        showInfo("No email app found", `Write to ${FEEDBACK_EMAIL}`);
+      }
     }
   };
 

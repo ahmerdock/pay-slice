@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Keyboard } from "react-native";
 import { formatAmount } from "@/utils/format";
-import { showInfo } from "@/utils/toast";
+import { showError, showInfo } from "@/utils/toast";
 import { successHaptic, warningHaptic } from "@/utils/haptics";
 import {
   parsePositiveNumber,
@@ -35,7 +35,10 @@ export default function useHome(
 
   const update = (next: IBudget) => {
     setBudget(next);
-    saveBudget(next);
+
+    if (!saveBudget(next)) {
+      showError("Couldn't save your changes");
+    }
   };
 
   const changeIncome = (text: string) => {

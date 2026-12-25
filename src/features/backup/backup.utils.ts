@@ -26,17 +26,6 @@ const isDate = (value: unknown): value is string =>
 const hasDuplicates = (values: string[]) =>
   new Set(values).size !== values.length;
 
-export const createBackup = (
-  budget: IBudget,
-  history: IHistory,
-  now: Date,
-): IBackup => ({
-  version: BACKUP_VERSION,
-  savedAt: now.toISOString(),
-  budget,
-  history,
-});
-
 export const isEmptyData = (budget: IBudget, history: IHistory) =>
   budget.income === "" &&
   budget.categories.length === 0 &&
@@ -54,11 +43,15 @@ export const parseBackup = (raw: string): BackupParseResult => {
     return INVALID;
   }
 
-  if (!isRecord(data) || !Number.isInteger(data.version)) {
+  if (
+    !isRecord(data) ||
+    typeof data.version !== "number" ||
+    !Number.isInteger(data.version)
+  ) {
     return INVALID;
   }
 
-  if ((data.version as number) > BACKUP_VERSION) {
+  if (data.version > BACKUP_VERSION) {
     return { status: "newer" };
   }
 
@@ -104,12 +97,19 @@ export const createBackupFromStored = (
   now: Date,
 ): IBackup | null => {
   try {
-    const budget = rawBudget ? JSON.parse(rawBudget) : parseStoredBudget("");
-    const history = rawHistory
+    const budget: unknown = rawBudget
+      ? JSON.parse(rawBudget)
+      : parseStoredBudget("");
+    const history: unknown = rawHistory
       ? JSON.parse(rawHistory)
       : parseStoredHistory("");
     const result = parseBackup(
-      JSON.stringify(createBackup(budget, history, now)),
+      JSON.stringify({
+        version: BACKUP_VERSION,
+        savedAt: now.toISOString(),
+        budget,
+        history,
+      }),
     );
 
     return result.status === "ok" ? result.backup : null;

@@ -6,6 +6,7 @@ import {
 import type { IBudget } from "@/features/home/home.interface";
 import type { IMonthCardRow } from "@/components/month-card/month-card.interface";
 import { formatAmount, formatPercent } from "@/utils/format";
+import { isCount } from "@/utils/is-count";
 import { isRecord } from "@/utils/is-record";
 import { parsePositiveNumber } from "@/utils/number-input";
 import { getRemainingPercent } from "@/utils/percent";
@@ -166,8 +167,7 @@ const isMonthCategory = (value: unknown): value is IMonthCategory => {
     typeof label === "string" &&
     typeof percent === "number" &&
     Number.isFinite(percent) &&
-    Number.isInteger(colorIndex) &&
-    (colorIndex as number) >= 0 &&
+    isCount(colorIndex) &&
     typeof amount === "number" &&
     Number.isFinite(amount) &&
     typeof isSavings === "boolean"

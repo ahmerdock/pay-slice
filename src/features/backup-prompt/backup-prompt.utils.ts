@@ -1,3 +1,5 @@
+import { isCount } from "@/utils/is-count";
+import { isRecord } from "@/utils/is-record";
 import { MAX_PROMPTS, OPENS_BETWEEN_PROMPTS } from "./backup-prompt.data";
 import type {
   ILaunch,
@@ -7,19 +9,19 @@ import type {
 
 const NEW_RECORD: IPromptRecord = { opens: 0, timesShown: 0, stopped: false };
 
-const isCount = (value: unknown): value is number =>
-  Number.isInteger(value) && (value as number) >= 0;
-
 export const parsePromptRecord = (raw: string | undefined): IPromptRecord => {
   if (!raw) {
     return NEW_RECORD;
   }
 
   try {
-    const { opens, timesShown, stopped } = (JSON.parse(raw) ?? {}) as Record<
-      string,
-      unknown
-    >;
+    const data: unknown = JSON.parse(raw);
+
+    if (!isRecord(data)) {
+      return NEW_RECORD;
+    }
+
+    const { opens, timesShown, stopped } = data;
 
     return isCount(opens) && isCount(timesShown) && typeof stopped === "boolean"
       ? { opens, timesShown, stopped }

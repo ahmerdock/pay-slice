@@ -1,3 +1,4 @@
+import { isRecord } from "@/utils/is-record";
 import {
   DRIVE_FILES_URL,
   DRIVE_TIMEOUT_MS,
@@ -49,14 +50,26 @@ export const findFiles = async (
   name: string,
 ): Promise<string[]> => {
   const query = encodeURIComponent(`name = '${escapeQueryValue(name)}'`);
-  const body = JSON.parse(
+  const body: unknown = JSON.parse(
     await request(
       token,
       `${DRIVE_FILES_URL}?spaces=appDataFolder&q=${query}&orderBy=modifiedTime%20desc&fields=files(id)`,
     ),
-  ) as { files?: { id: string }[] };
+  );
+  const files = isRecord(body) ? (body.files ?? []) : null;
 
-  return (body.files ?? []).map((file) => file.id);
+  // Taking an unreadable answer for "no files" would add a second backup.
+  if (!Array.isArray(files)) {
+    throw new Error("Unexpected answer from Drive");
+  }
+
+  return files.map((file: unknown) => {
+    if (!isRecord(file) || typeof file.id !== "string") {
+      throw new Error("Unexpected answer from Drive");
+    }
+
+    return file.id;
+  });
 };
 
 // Creates the file, or replaces its content when an id is given.

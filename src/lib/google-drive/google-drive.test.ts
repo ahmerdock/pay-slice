@@ -25,6 +25,25 @@ describe("Drive requests", () => {
     expect(replace.body).not.toContain("parents");
   });
 
+  it("returns the file ids, or none", async () => {
+    mockFetch.mockResolvedValueOnce(
+      reply(200, '{"files":[{"id":"a"},{"id":"b"}]}'),
+    );
+    await expect(findFiles("t", "f")).resolves.toEqual(["a", "b"]);
+
+    mockFetch.mockResolvedValueOnce(reply(200, "{}"));
+    await expect(findFiles("t", "f")).resolves.toEqual([]);
+  });
+
+  it.each(["null", "[]", '{"files":"a"}', '{"files":[{}]}', "<html>"])(
+    "refuses an answer it cannot read: %s",
+    async (body) => {
+      mockFetch.mockResolvedValue(reply(200, body));
+
+      await expect(findFiles("t", "f")).rejects.toThrow();
+    },
+  );
+
   it("keeps Google's status on a refusal", async () => {
     mockFetch.mockResolvedValue(reply(403, "storageQuotaExceeded"));
 

@@ -1,7 +1,8 @@
 import type { IBudget } from "@/features/home/home.interface";
 import type { IHistory } from "@/features/history/history.interface";
+import { BACKUP_VERSION } from "./backup.data";
+import type { IBackup } from "./backup.interface";
 import {
-  createBackup,
   createBackupFromStored,
   getBackupPlan,
   getErrorMessage,
@@ -40,7 +41,12 @@ const history: IHistory = {
   months: [month("2026-11"), month("2026-10")],
 };
 
-const backup = createBackup(budget, history, new Date("2026-12-01T10:00:00Z"));
+const backup: IBackup = {
+  version: BACKUP_VERSION,
+  savedAt: "2026-12-01T10:00:00.000Z",
+  budget,
+  history,
+};
 
 const parse = (change: object) =>
   parseBackup(JSON.stringify({ ...backup, ...change })).status;

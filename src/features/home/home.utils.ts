@@ -1,3 +1,4 @@
+import { isCount } from "@/utils/is-count";
 import { isRecord } from "@/utils/is-record";
 import { sanitizeDecimalInput } from "@/utils/number-input";
 import { FULL_BASIS_POINTS, toBasisPoints } from "@/utils/percent";
@@ -71,8 +72,7 @@ const isCategory = (value: unknown): value is ICategory => {
     // that rule must load in full.
     percent > 0 &&
     (isSavings === undefined || typeof isSavings === "boolean") &&
-    (colorIndex === undefined ||
-      (Number.isInteger(colorIndex) && (colorIndex as number) >= 0))
+    (colorIndex === undefined || isCount(colorIndex))
   );
 };
 

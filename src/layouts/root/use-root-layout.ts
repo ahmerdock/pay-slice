@@ -9,9 +9,20 @@ import * as SystemUI from "expo-system-ui";
 import { useUnistyles } from "react-native-unistyles";
 import { guardDamagedData } from "@/features/backup/backup.store";
 import { runMonthRollover } from "@/features/history/history.storage";
+import { showError } from "@/utils/toast";
 
 // A failed splash call must not become an unhandled rejection; the app still runs.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+// A write that fails here must not keep the app from opening. The next return to
+// the app tries again.
+const runSafely = (task: () => void) => {
+  try {
+    task();
+  } catch {
+    showError("Couldn't save to this phone. Check its free space");
+  }
+};
 
 export default function useRootLayout() {
   const { rt, theme } = useUnistyles();
@@ -25,12 +36,14 @@ export default function useRootLayout() {
   // Saves last month to history when the app opens in a new month, including
   // when it was left running in the background across midnight.
   useEffect(() => {
-    guardDamagedData();
-    runMonthRollover();
+    runSafely(() => {
+      guardDamagedData();
+      runMonthRollover();
+    });
 
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
-        runMonthRollover();
+        runSafely(runMonthRollover);
       }
     });
 

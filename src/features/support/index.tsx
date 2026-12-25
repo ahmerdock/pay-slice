@@ -12,6 +12,7 @@ export default function Support() {
   const {
     isAvailable,
     isProductsLoading,
+    isStoreUnavailable,
     productsById,
     purchasingProductId,
     purchase,
@@ -28,6 +29,12 @@ export default function Support() {
       {!isAvailable ? (
         <Text style={supportStyles.notice}>
           Tips are only available on Android with Google Play.
+        </Text>
+      ) : null}
+
+      {isStoreUnavailable ? (
+        <Text style={supportStyles.notice}>
+          Couldn&apos;t load tips from Google Play. Please try again later.
         </Text>
       ) : null}
 

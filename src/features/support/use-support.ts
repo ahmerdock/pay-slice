@@ -21,6 +21,7 @@ export default function useSupport(): IUseSupportReturn {
   const isAvailable = Platform.OS === "android";
 
   const [isProductsLoading, setIsProductsLoading] = useState(false);
+  const [hasTriedStore, setHasTriedStore] = useState(false);
   const [purchasingProductId, setPurchasingProductId] = useState<string | null>(
     null,
   );
@@ -122,6 +123,8 @@ export default function useSupport(): IUseSupportReturn {
       }
     },
     onPurchaseError: handlePurchaseError,
+    // The only sign that connecting to Google Play failed.
+    onError: () => setHasTriedStore(true),
   });
 
   const productsById = useMemo(() => {
@@ -206,6 +209,7 @@ export default function useSupport(): IUseSupportReturn {
       } finally {
         if (!cancelled) {
           setIsProductsLoading(false);
+          setHasTriedStore(true);
         }
       }
     };
@@ -256,6 +260,11 @@ export default function useSupport(): IUseSupportReturn {
   return {
     isAvailable,
     isProductsLoading,
+    isStoreUnavailable:
+      isAvailable &&
+      hasTriedStore &&
+      !isProductsLoading &&
+      Object.keys(productsById).length === 0,
     productsById,
     purchasingProductId,
     purchase,
