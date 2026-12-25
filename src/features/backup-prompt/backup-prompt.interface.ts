@@ -2,7 +2,6 @@ export interface IPromptRecord {
   // Fresh launches since the prompt was last shown.
   opens: number;
   timesShown: number;
-  // Never show it again.
   stopped: boolean;
 }
 

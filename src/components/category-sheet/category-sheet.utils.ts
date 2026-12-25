@@ -8,7 +8,7 @@ const FULL_BASIS_POINTS = 10000;
 
 // The message that blocks saving, or null when it is fine. A category that does
 // not grow can always be saved, so a budget that is already over 100% can still
-// be renamed, reordered or brought back down.
+// be renamed or brought back down.
 export const getLimitMessage = (input: ILimitInput): string | null => {
   const percent = toBasisPoints(input.percent);
   const other = toBasisPoints(input.otherPercent);

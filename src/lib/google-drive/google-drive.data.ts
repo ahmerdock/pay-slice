@@ -12,7 +12,6 @@ export const DRIVE_UPLOAD_URL =
 
 export const DRIVE_TIMEOUT_MS = 30000;
 
-// Separates the parts of an upload.
 export const MULTIPART_BOUNDARY = "pay-slice-part-boundary";
 
 // Not an HTTP status: the request never got an answer.

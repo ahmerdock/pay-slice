@@ -26,7 +26,7 @@ export default function TabItem(props: ITabItemProps) {
       {/* Only the focused tab shows its label, so an inactive icon stays centered.
           This is a plain View and Text on purpose: a Reanimated view here lost
           its state on the first touch after the app resumed, and the label
-          disappeared. The pill still slides. */}
+          disappeared. */}
       {isFocused ? (
         <View style={tabItemStyles.labelWrapper}>
           <Text

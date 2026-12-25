@@ -46,7 +46,6 @@ export const guardDamagedData = () => {
   }
 };
 
-// Returns false when another task is still running.
 export const startTask = (task: BackupTask) => {
   if (snapshot.task) {
     return false;

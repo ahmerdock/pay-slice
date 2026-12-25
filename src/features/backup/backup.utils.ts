@@ -120,7 +120,6 @@ export const createBackupFromStored = (
   }
 };
 
-// What backing up should do about the backup already in Drive.
 export const getBackupPlan = (
   remote: BackupParseResult | null,
   lastSavedAt: string | null,
