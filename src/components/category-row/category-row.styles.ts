@@ -1,11 +1,18 @@
 import { StyleSheet } from "react-native-unistyles";
 import type { RowTone } from "./category-row.interface";
 
-export const categoryRowStyles = StyleSheet.create((theme) => ({
+const DOT_SIZE = 12;
+// Height of one line of the label (16 px DM Sans) at the normal text size.
+const LABEL_LINE_HEIGHT = 21;
+
+export const categoryRowStyles = StyleSheet.create((theme, rt) => ({
+  // Level with the first line of the label, at any text size.
   dot: (color: string) => ({
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    alignSelf: "flex-start",
+    marginTop: (LABEL_LINE_HEIGHT * rt.fontScale - DOT_SIZE) / 2,
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
     backgroundColor: color,
   }),
   textWrap: {
