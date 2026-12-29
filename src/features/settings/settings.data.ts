@@ -60,6 +60,6 @@ export const ONLINE_LINKS = [
     label: "GitHub",
     description: "See how the app is built",
     icon: GithubIcon,
-    url: "https://github.com/ahmerdock",
+    url: "https://github.com/ahmerdock/pay-slice",
   },
 ] as const;
