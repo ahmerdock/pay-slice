@@ -2,6 +2,8 @@ import { StyleSheet } from "react-native-unistyles";
 
 export const actionCardStyles = StyleSheet.create((theme) => ({
   iconWrap: {
+    // Level with the label, also when the text wraps onto more lines.
+    alignSelf: "flex-start",
     width: 36,
     height: 36,
     borderRadius: 8,
